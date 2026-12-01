@@ -1,0 +1,31 @@
+import { useMutation } from "@tanstack/react-query";
+import { audioFormats, orderedAudioFormats } from "../../audio-formats";
+import { backend } from "../../backend";
+import type { Settings } from "../../types";
+import { useI18n } from "../i18n";
+import type { useSettingsDraft } from "./useSettingsDraft";
+
+export function LibrarySettings({ state }: {
+  state: ReturnType<typeof useSettingsDraft>; onMoveLibrary: () => void;
+}) {
+  const { t } = useI18n();
+  const { draft, change } = state;
+  const openFolder = useMutation({ mutationFn: backend.openSongsFolder, retry: false, networkMode: "always" });
+  if (!draft) return null;
+  const formats = orderedAudioFormats(undefined, draft.export_formats, draft.mp3_available);
+  const formatLabel = (format: Settings["export_format"]) => audioFormats[format]?.label ?? t("download_original");
+  return <>
+    <div className="settings-section">
+      <label className="field"><span className="lbl">{t("songs_dir")}</span><input name="songs_dir" readOnly value={draft.songs_dir} /></label>
+      <button type="button" className="sek" disabled={openFolder.isPending} onClick={() => openFolder.mutate()}>{t("settings_open_folder")}</button>
+      {openFolder.error && <p role="alert" className="small err">{t("settings_open_folder_failed")}</p>}
+      <label className="field"><span className="lbl">{t("desktop_models_folder")}</span><input name="models_dir" readOnly value={draft.models_dir} /></label>
+    </div>
+    <div className="settings-section">
+      <label className="field"><span id="settingsDownloadFormat" className="lbl">{t("download_default")}</span><select name="export_format" aria-labelledby="settingsDownloadFormat" aria-describedby="settingsDownloadHint" value={draft.export_format} onChange={event => change({ export_format: event.target.value as Settings["export_format"] })}>
+        {!formats.includes(draft.export_format) && <option disabled value={draft.export_format}>{formatLabel(draft.export_format)} · {t("audio_export_format_unavailable")}</option>}
+        {formats.map(format => <option key={format} value={format}>{formatLabel(format)}</option>)}
+      </select><span id="settingsDownloadHint" className="small">{t("download_default_hint")}</span></label>
+    </div>
+  </>;
+}

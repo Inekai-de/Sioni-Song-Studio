@@ -1,176 +1,110 @@
-# Music Generator
+# Sioni Song Studio 0.1.19
 
-Lokale Musikgenerierung als rahmenlose **Tauri-Desktop-App** für macOS, Windows und Linux. Rust verwaltet Modelle, Warteschlange und Bibliothek. ACE-Step und weitere lokale Engines übernehmen die Musikberechnung.
+## Windows-Download und Quellstand
 
-**Herunterladen und öffnen.** Windows bietet zusätzlich zum portablen ZIP einen MSI-Installer. Der Startassistent lädt die benötigten Modelle und prüft die Hardware. Danach funktioniert die Musikgenerierung offline. ACE-Step läuft ohne separat installiertes Python oder Node.js. Für die optionale Stem-Separation unter Windows und Linux ist Python 3.12 erforderlich.
+Die Setup-EXE für Windows x64 steht auf der GitHub-Seite unter **Releases**. Die Version 0.1.19 baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
 
-## Projektstatus
+Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die fünf in der Anleitung genannten vorgebauten Module findest du auch in der installierten 0.1.19. [Dateipfade und Prüfsummen](vorgebaut/README.md).
 
-**Quellstand 0.3.0** · Stable **fairydust**, veröffentlicht am 29. November 2026.
+## Neu in 0.1.19
 
-[Stable-Downloads](https://github.com/rabbitfiremediacreation/music-generator-desktop/releases/tag/v0.3.0) · [Versionshinweise](https://rabbitfiremediacreation.github.io/music-generator-desktop/de/guides/release-0-3-0/) · [Interaktiver Studio-Rundgang](https://rabbitfiremediacreation.github.io/music-generator-desktop/de/#features)
+Die Lyrics rechts haben eine feste Schriftgröße von 15 Pixeln. Bei der Songanalyse pulsiert der blaue Ring um das Symbol. Darunter zeigt das Studio den Status und den Dateinamen auf zwei Zeilen. Längere Dateinamen dürfen umbrechen.
 
-Für Vorschauversionen gibt es zwei Kanäle. [Dev](https://github.com/rabbitfiremediacreation/music-generator-desktop/releases?q=develop&expanded=false) folgt Änderungen auf main. [Nightly](https://github.com/rabbitfiremediacreation/music-generator-desktop/releases?q=daily&expanded=false) erscheint täglich als **Daily**. Die Web-App wird im Repository [music-generator](https://github.com/rabbitfiremediacreation/music-generator) weiter gepflegt.
+Bei **Automatisch** plant die App die neue Songdauer aus Tempo, Form und gegebenenfalls den Lyrics. Eine lange Analysevorlage gibt nur einen Anhaltspunkt. Beim Zurückwechseln zu Stable Audio bleiben der bearbeitete Prompt und die Vorlagenwahl erhalten. **Feste Länge** behält den eingestellten Reglerwert auch nach einer Analyse.
 
-## Oberfläche
+## Neu in 0.1.18
 
-![Create im Classic-Theme mit Jazz-Prompt und lokaler Bibliothek](docs/screenshots/fairydust/create.webp)
+Neben Lyrics stehen **Nach Zeitmarken** und **Klassisch (geschätzt)** zur Wahl. Klassisch verwendet wieder das Verfahren aus 0.1.16 und zeigt geschätzte Zeiten mit ≈. Du kannst während eines Songs wechseln und die Zeitangaben separat ein- oder ausblenden. Die App merkt sich beides. Die Zeilen stehen in kompakter 14-Pixel-Schrift linksbündig, die Zeiten am rechten Rand.
 
-*Create im Release-Frontend von 0.3.0 mit Beispieldaten. Über die Seitenleiste wechselst du zu Remix, Mix und Warteschlange.*
+Die lokale Zuordnung kommt mit leichten Wortabweichungen und wiederkehrenden Refrains besser zurecht. Bei schwer verständlichem Gesang kann sie weiterhin Zeilen auslassen. In der Zeitmarkenansicht siehst du die Zahl der zugeordneten Zeilen. LRC-Zeiten und manuelle Korrekturen haben Vorrang.
 
-## Herunterladen und starten
+## Neu in 0.1.17
 
-| Plattform | Bundle |
-| --- | --- |
-| macOS 14+, Apple Silicon | DMG und ZIP mit `Music Generator.app` |
-| macOS 13.3+, Intel x64, ab 8 GiB RAM (experimentell) | Eigenes DMG und ZIP, ACE-Step auf CPU |
-| Windows 10/11, x64 | MSI-Installer oder portables ZIP mit EXE, Engine und WebView2 |
-| Linux x64, Ubuntu 22.04 oder kompatible neuere Distribution | AppImage mit Vulkan/CPU-Engine, separate CUDA-Ausgabe für NVIDIA |
+Stable Audio 3 Medium und Small Music stehen als Original (Safetensors), F16 und Q8 zur Auswahl. Die Originalpakete lassen sich mit einem für das Modell freigeschalteten Hugging-Face-Konto herunterladen oder aus einem vorhandenen Modellordner importieren. Der Generator verwendet die gewählte Datei.
 
-**Installationsvideos (0.2.0):** [macOS](https://youtu.be/CmuYYZ2FmKg) · [Windows (MSI oder ZIP)](https://youtu.be/6hWMa5771I8)
+Die Lyrics in der rechten Spalte erscheinen in größerer Schrift. Startzeiten lassen sich über **Zeitmarken** neben der Überschrift ein- oder ausblenden. Die grüne Zeile folgt Zeitmarken aus der Aufnahme, aus LRC-Texten oder der manuellen Synchronisierung. Texte ohne belegte Zeitspanne bleiben lesbar. In der Abspielleiste steht die zugewiesene Musikkategorie in ihrer Bibliotheksfarbe unter dem Titel.
 
-Intel-Macs verwenden das separate `macos-x64`-Bundle. Sprachmodell und Klangerzeugung rechnen auf der CPU; ein Song kann viele Minuten dauern. Mit 10 Sekunden, dem 0.6B-Sprachmodell und dem Standard-Klangmodell beginnen. Der Assistent prüft den Engine-Start und überspringt den GPU-Test. Native Builds werden auf macOS 15 geprüft; echte Generierung auf weiteren Intel-Macs und der Mindestversion bleibt manuell abzunehmen.
+Die Hauptbibliothek merkt sich die automatische Covererstellung. Bei aktivierter Option erhalten auch abgeschlossene ACE-Step-Aufnahmen einen Coverauftrag, wenn die Bibliothek gefiltert oder der Song nicht geöffnet ist.
 
-Lokal gebaute Pakete liegen in `release/`. [Veröffentlichte Downloads und Vorschau-Builds](https://github.com/rabbitfiremediacreation/music-generator-desktop/releases)
+**Neu in 0.1.16** Die Playerleiste zeigt Cover, Titel, Wellenform, Zeit und Lautstärke in festen Bereichen. Unter **Modelle & Geräte** stehen die installierten Modelle über den Downloads. Die Speicheranzeige fragt die Engine ab. Stable Audio und ACE-Step halten das gewählte Synthesemodell zwischen den Songs bis zum Modellwechsel oder bis die App geschlossen wird. Der Handyzugriff entfällt. Beim Update entfernt die App dessen Zugangsschlüssel. Die WAV-Ausgabe von Stable Audio senkt zu hohe Spitzen für das gesamte Stereostück gemeinsam ab.
 
-**Windows-Startfehler in 0.1.2:** Bei `state not managed for field startup` auf [v0.1.3](https://github.com/rabbitfiremediacreation/music-generator-desktop/releases/tag/v0.1.3) oder neuer aktualisieren. Dessen Windows-ZIP und MSI enthalten den Fix aus [PR #49](https://github.com/rabbitfiremediacreation/music-generator-desktop/pull/49), der den Startup-State vor dem Erzeugen der Fenster registriert. [Download-Anleitung, weitere Testbuilds und Abgrenzung zum schwarzen Hauptfenster](docs/desktop.md#windows-startup-error-in-012).
 
-## Engines und Voraussetzungen in 0.3.0
+## Neu in 0.1.16
 
-Unter **Einstellungen → Modelle → Engines** kannst du Engines herunterladen, aktualisieren oder aus einer passenden ZIP installieren. Die Modellauswahl berücksichtigt die installierte Engine, die Plattform und die Hardware.
+Der Player zeigt Transport, Cover, Titel, Wellenform mit Abspielmarke und Lautstärke auf einer gemeinsamen Leiste. Die Einstellungen bündeln die Desktop-Funktionen. Ein früher aktivierter Handyzugriff wird beim Öffnen der Datenbank abgeschaltet.
 
-| Funktion | Plattform | Voraussetzungen |
-| --- | --- | --- |
-| ACE-Step 1.5 (`acestep.cpp`), Standard und XL | Apple Silicon, Intel-Mac, Windows x64, Linux x64 | Apple Silicon mit Metal/CPU, Intel-Mac mit CPU, Windows mit Vulkan/CPU oder CUDA, Linux mit Vulkan/CPU oder separatem CUDA/CPU-Bundle. Das kleinste empfohlene Q8_0-Standardprofil mit 0.6B-Sprachmodell braucht laut App-Schätzung rund 7,1 GiB RAM, das entsprechende XL-Profil rund 10,7 GiB. Größere Modelle und längere Songs können mehr Speicher brauchen. |
-| HeartMuLa, Stable Audio 3 und MuLaCover (`audio.cpp`) | Apple Silicon | Metal und mindestens 64 GiB gemeinsamer RAM. Je nach Modell für Gesang, Instrumentals, Soundeffekte oder Audio-Remixe. |
-| YuE2 3B (`yue2.cpp`) | Apple Silicon | Metal und mindestens 16 GiB gemeinsamer RAM für die quantisierten Profile oder 20 GiB für BF16. |
-| Mimetic A0 und Text2midi (PyTorch-Enginepaket) | Apple Silicon | Mimetic A0 für kurze Audioclips braucht Metal und mindestens 16 GiB RAM. Text2midi rechnet auf der CPU und braucht mindestens 8 GiB RAM. |
-| Magenta RealTime 2 (MLX) und AudioCraft (MusicGen Small, MAGNeT Small 30s) | Apple Silicon, optionale Vorschau-Engines | Mindestens 64 GiB gemeinsamer RAM. Magenta verwendet MLX auf der GPU, AudioCraft die CPU. Die Desktop-CI baut beide Engines für Apple-Silicon-PRs und andere Vorschau-Builds. |
-| DiffRhythm 2 (PyTorch CUDA) | Linux x64, optionaler Evaluationsbuild | NVIDIA-GPU mit funktionierendem CUDA und separat installiertem Evaluations-Enginepaket. Hardwareabnahme und belastbare RAM-/VRAM-Mindestwerte stehen aus. |
-| Demucs und MVSep Mega 53 (Stem-Separation) | Apple Silicon, Windows x64, Linux x64 | Apple Silicon nutzt das gemeinsame PyTorch-Enginepaket mit Metal (MPS) und CPU. Windows und Linux benötigen Python 3.12 mit `venv` für die private CPU-Laufzeit. Eine optionale CUDA-12.8-Laufzeit setzt eine passende NVIDIA-GPU voraus. Die Hardwareabnahme für CUDA steht aus. [Hardware und Messwerte](docs/stem-separation.md#mvsep-mega-53) |
-| Cover-Art (SDXS-512 DreamShaper) | Apple Silicon und Intel-Mac ab macOS 26, Windows x64, Linux x64 | macOS verwendet den mitgelieferten Helfer mit Metal oder CPU, Windows und Linux die mit dem Modell installierte Engine mit Vulkan oder CPU. Unter Linux sind glibc ab 2.43 und libstdc++ mit `GLIBCXX_3.4.32` erforderlich. Die App prüft Betriebssystem und Engine, der RAM-/VRAM-Bedarf hängt vom gewählten Backend ab. |
+## Seit 0.1.15
 
-ACE-Step ist die reguläre Musik-Engine auf Intel-Macs, Windows und Linux. Für CUDA unter Windows braucht das Enginepaket eine kompatible NVIDIA-GPU ab Compute Capability 7.5 sowie passende Treiber und CUDA-Bibliotheken. Die Linux-CUDA-Ausgabe braucht eine unterstützte NVIDIA-GPU und einen Treiber ab 570.124.06. [Backend-Details und Hardwaretests](docs/backend-status.md#untersuchter-windows-build) · [Linux-Buildvarianten](docs/desktop.md#linux-build-variants)
+Beim Speichern einer Aufnahme gleicht das Studio den Status mit der Bibliothek ab. Auch nach einer kurzzeitig verpassten Aktualisierung erscheinen fertig gespeicherte Aufträge unter derselben Song-ID. Automatische und feste Länge verwenden bei Stable Audio denselben Renderweg.
 
-Der [Modellkatalog](models/catalog.json) enthält 25 zusätzliche Profile. 23 haben reguläre Apple-Silicon-Ziele, davon 17 mit mindestens 64 GiB RAM. DiffRhythm 2 hat ein separates Linux-Evaluationsziel. MiniMax-Music3 bleibt bis zur Lizenz- und Offline-CUDA-Abnahme gesperrt. Im [ModelPicker](docs/model-picker.md#ram-estimates-for-native-profiles) stehen RAM-Schätzungen für die Modellwahl. Die Plattformanforderungen in den Modellkarten geben die Grenzen für die Aktivierung an.
+Die Bibliothek zeigt größere Cover, die Musikkategorie am Titel und die Laufzeit in einer eigenen Spalte. Rechts zeigt die Platte dasselbe Cover. Weitere Songaktionen finden sich im Menü mit den drei Punkten.
 
-## Funktionen
+## Seit 0.1.14
 
-- Oberfläche in zwölf Sprachen, Bibliothek, Suche, Favoriten, Ordner und 1–10 Varianten pro Auftrag.
-- Echtzeit-Fortschritt mit Modellladephasen, Sprachmodell, gemessenen DiT-Schritten und VAE-Decodierung.
-- Länge, BPM, IT, VAR und Versionen bleiben beim nächsten Start erhalten, auch nach Songübernahme oder Audioanalyse. **Grundeinstellungen zurücksetzen** stellt 90 Sekunden, BPM Auto, die hardware- und modellabhängige IT-Empfehlung (CPU oder unbekannt: höchstens 30), VAR 0,85 und 2 Versionen wieder her. Titel, Prompt, Stil und Lyrics werden dafür nicht gespeichert.
-- **IT und VAR (ACE-Step):** IT sind die Iterationen der Klangerzeugung im unterstützten Bereich 1–200 (auf CPU oder bei unbekanntem Rechengerät höchstens 30 als Standard, auf GPU die Modellempfehlung, bei Standard/XL 80), VAR die Varianz des Sprachmodells (Standard 0,85). Mehr Schritte brauchen mehr Zeit; höhere Varianz erzeugt freiere Ergebnisse, niedrigere hält sich enger an Stil und Prompt. Erfindet das Sprachmodell die Lyrics selbst, also bei leerem Textfeld, wird die Varianz für diesen Durchgang auf 0,85 begrenzt — bei 1,2 driftete es in Messungen zwischen Sprachen und Schriften. Für andere Modellfamilien zeigt der ModelPicker eine ausdrückliche Schritte-Empfehlung. Historische Songanfragen bleiben erhalten; für neue Aufträge, Varianten und Wiederholungen werden bis zu 200 Schritte tatsächlich ausgeführt. Gültige gespeicherte Formularwerte bleiben erhalten. Ältere Ergebnisse behalten die damals tatsächlich ausgeführten Schritte; eine frühere Begrenzung auf 100 wird nicht nachträglich als 120 oder 200 ausgegeben. Ab 30 Iterationen auf CPU oder bei unbekanntem Rechengerät werden der IT-Regler rot und Laufzeithinweise sichtbar. Über 30 erscheint standardmäßig ein Dialog mit „Mit 30 starten“, „Trotzdem starten“ und „Abbrechen“. „Diese Entscheidung merken“ speichert die automatische Begrenzung auf höchstens 30 oder den unveränderten Start ohne Rückfrage; unter Einstellungen → Generierung → Verhalten bei hohen CPU-Iterationen lässt sich das jederzeit ändern. Niedrigere Werte bleiben erhalten. Rote Markierung und Hinweise bleiben unabhängig von der gemerkten Antwort ab 30 sichtbar. Auch beim Wiederholen wird gewarnt; „Mit 30 starten“ erstellt dabei einen neuen Song. „Sprachmodell: Nur CPU“ allein ist kein CPU-Betrieb der Klangerzeugung. Für einen ersten CPU-Versuch empfehlen wir 10 Sekunden Musik.
-- Mikrofonideen und Audioanalyse, Waveform-Player und native Audio-, Text- und ZIP-Exporte.
-- Gewünschte Songlänge von 10 Sekunden bis 10 Minuten. Bibliothek und Player zeigen die aus der WAV-Datei gemessene Dauer; vorhandene WAVs werden ebenfalls geprüft, ohne die ursprünglichen Songanfragen umzuschreiben. Deutlich zu kurze Sprachmodell-Ausgaben und solche, die bei leerem Textfeld trotz gewünschtem Gesang ohne Text bleiben, erhalten vor der einmaligen Synthese höchstens einen zusätzlichen Sprachmodellversuch. Bleibt eine erhebliche Abweichung bestehen, zeigt der Song einen Hinweis mit Soll- und Ist-Dauer. Es werden keine Stille oder Audioschleifen angehängt. Oberhalb von fünf Minuten gibt es Hinweise auf hohen Zeit- und Speicherbedarf. Lange Songs sind auf Intel-Macs und Rechnern mit 8 GB noch nicht praktisch geprüft.
-- Sprachmodell wahlweise automatisch oder nur auf CPU; die Synthese kann weiterhin die Grafikkarte nutzen.
-- **Rechen-Backend sichtbar:** Im Studio steht das geprüfte verfügbare Backend (zum Beispiel Metal) schon vor der ersten Generierung kompakt neben der Sprache. Tooltip und zugänglicher Text unterscheiden Bereitschaft und später anhand aktueller Engine-Logs bestätigte Ausführung. Sprachmodell und Klangerzeugung bleiben getrennt, mit belegbaren Gründen für CUDA-Ausweichlösungen oder CPU-Auswahl. Noch ungetestete Komponenten bleiben ausdrücklich unbestätigt. Details und Windows-/GTX-1060-Buildnachweise: [Rechen-Backend und CUDA-Kompatibilität](docs/backend-status.md).
-- **Automatische Songtitel:** Titel leer lassen; ein kleines gemeinsames lokales Textmodell benennt den fertigen Song für ACE-Step. Lyrics und deren Sprache haben Vorrang vor dem Prompt. Scheitert die Benennung nach erfolgreicher Audiogenerierung, wird ein kurzer Zufallstitel gespeichert und ein Hinweis angezeigt. Rund 640 MB zusätzlicher Download im Assistenten oder ModelPicker; danach offline. Eigene Titel und vorhandene Songs bleiben erhalten.
-- **Modelle wählen:** Direkt in der Creator-Ansicht bietet ein Drop-down die Hardware-Empfehlungen für Standard und, bei ausreichendem RAM, XL. Bereits geprüfte lokale Modelle lassen sich dort ohne Download wechseln. Erweiterte Auswahl, Prüfung und Downloads stehen unter Zahnrad › **Modelle** › **Musikerzeugung** › **Modell hinzufügen** bereit. Installierte Modelle erscheinen mit Status und Speicherbedarf in derselben Ansicht. Das passende Sprachmodell wird automatisch zugeordnet. Unter Zahnrad › **Allgemeines** › **App-Einstellungen** › **Expert Mode** lässt sich der vollständige Katalog mit weiteren Familien, Turbo-Modellen, Sprachmodellgrößen und Quantisierungen freischalten. Die Einstellung ist standardmäßig aus, wird gespeichert und wirkt ohne Neustart. Fortsetzbare Downloads werden per SHA-256 geprüft. Details: [Modellauswahl](docs/model-picker.md).
-- **Handy-Zugriff:** Die native iPhone-App oder die mobile Web-App/PWA steuert Bibliothek, Wiedergabe, Generierung und Audioanalyse im lokalen Netzwerk. Unter Zahnrad › **Handy-Zugriff** einschalten, das lokale Zertifikat prüfen und vertrauen und per QR-Code über HTTPS verbinden. Rechner und Desktop-App müssen aktiv bleiben. [Einrichtung und Grenzen](docs/phone-access.md).
-- **Einstellungen nach Themen:** Die Kategorie **Modelle** bündelt Engines, Musikerzeugung, LLM - Text und Trennmodelle. Generierung, Bibliothek & Export, Darstellung, Handy-Zugriff, MCP & Integrationen und Über die App haben eigene Seiten. Modellwechsel und Verbindungen werden direkt angewendet; andere Änderungen über **Speichern** übernehmen.
-- Übernahme einer alten Installation; Originaldaten bleiben erhalten.
-- Modelle und Songs außerhalb der App, mit wählbaren Speicherorten. Updates durch Austausch des Bundles.
-- macOS App Sandbox mit gespeicherten Ordnerfreigaben und vererbter Sandbox für die Engine.
-- **Agentische Steuerung per MCP:** In den Einstellungen ein- und ausschaltbarer TCP-Dienst für diesen Rechner oder das lokale Netzwerk für Modellwahl pro Song, Generierung, Varianten, Warteschlange, Bibliothek, Einstellungen, Audioanalyse, Stem-Separation, Mixer, Import und Export. Streamable HTTP mit Zugriffsschlüssel und kopierbarer HTTP-Client-Konfiguration nutzt denselben Zustand wie die Desktop-App; eine lokale stdio-Brücke bleibt optional. Einrichtung und Werkzeuge: [MCP-Anleitung](docs/mcp.md).
+Der Cover-Dialog zeigt das aktuelle Motiv. Beim Laden stehen der Fortschritt und die Schaltfläche zum Abbrechen getrennt unter den Optionen. MP3-Downloads mit 128, 192 oder 320 kbit/s speichern das Cover als Frontbild im ID3-Tag. Das gilt auch für die MP3-Dateien in ZIP-Downloads.
 
-## Erster Song
+Stable Audio verwendet wieder den Längenregler mit einer Anzeige in Minuten und Sekunden. Ein eigenes Titelfeld hat Vorrang. Bleibt es leer, benennt die App das Instrumental nach seiner Beschreibung. Das optionale lokale Titelmodell lässt sich im Generator laden und wird mit den anderen Musik-Engines geteilt. Ohne die Modelldatei verwendet die App Motive und Ausdrücke aus der Beschreibung.
 
-1. Das passende Bundle herunterladen, entpacken und öffnen. Unter Windows EXE, `engine` und `WebView2` zusammenlassen. Unter Linux die AppImage zunächst ausführbar machen. Einzelheiten stehen in der [Desktop-Anleitung](docs/desktop.md#start).
-2. Im Startassistenten Sprache, Modell- und Song-Ordner sowie ein Modellprofil auswählen. Optional eine bestehende Bibliothek importieren. Downloads und Prüfungen abschließen; spätere Starts öffnen das Studio direkt, die Engine startet bei Bedarf.
-3. Im Modell-Drop-down der Creator-Ansicht zwischen den empfohlenen Standard-/XL-Profilen wählen; XL erscheint nur bei ausreichendem RAM für die gesamte Kombination. Das empfohlene Sprachmodell steht fest. Der vollständige Katalog ist im **Expert Mode** verfügbar.
-4. **Prompt und Stil** eingeben, zum Beispiel „nächtliche Autofahrt durch eine Neonstadt, langsam und hypnotisch“ und „trip hop, dark, dub bass“. Die Würfel liefern Vorschläge. Einen eigenen Titel eingeben oder das Feld für einen automatisch erzeugten Titel leer lassen.
-5. **Länge, BPM und Lyrics** festlegen. Standard ist Instrumental; im Lyrics-Bereich eigenen Text eingeben oder automatische Lyrics aktivieren. Unter **Erweitert** stehen unter anderem Iterationen, Varianz, Tonart und Takt bereit.
-6. **Versionen** auswählen und **Generieren** drücken. Die Warteschlange verarbeitet die Songs nacheinander und zeigt die Berechnungsphasen an.
+Unter **Länge** wählst du **Automatisch** oder **Feste Länge**. Automatisch berücksichtigt Beschreibung, Songtext, Tempo, Modellgrenzen und die Länge einer Analysevorlage. Für ein Video wählst du die Dauer im Format Minuten:Sekunden. Die App misst die fertige Aufnahme und gleicht Abweichungen mit erhaltener Tonhöhe aus. Bei großen Abweichungen kann sich das Tempo hörbar ändern.
 
-Bei ACE-Step legt ein fester Seed unter **Erweitert** die Seeds für Sprachmodell und Klangerzeugung fest. Für Wiederholungen dieselbe Eingabe, dieselben Modelle, dieselbe Engine-Version und dieselben Rechen-Backends verwenden. Auch dann kann das Audio abweichen. Bei leerem Feld erhält jede Version einen zufälligen Song-Seed. [Details zum Wiederholen einer Generierung](docs/desktop.md#repeat-a-generation-with-a-seed)
+**Songanalyse** funktioniert in den fünf Generatoren und im erweiterten Audiogenerator. Öffne eine Audiodatei über die obere Leiste oder wähle in den Songdetails „Als Analysevorlage verwenden“. Die App übernimmt je nach Modell Beschreibung, Tempo und weitere verfügbare Merkmale. Fehlt das Analysemodell, misst sie Dauer, Dynamik und bei erkennbarer Pulsfolge das Tempo lokal. Eine feste Videolänge hat Vorrang.
 
-Beim Ausschalten des Expert Mode bleibt eine zuvor aktive erweiterte Modellauswahl erhalten. Neue Aufträge und Wiederholungen damit benötigen den Expert Mode oder eine ausdrücklich übernommene Hardware-Empfehlung. Es gibt keinen stillen Modellwechsel oder automatischen Download beim Umschalten. Bereits angenommene Aufträge werden fertiggestellt, auch nach einem Neustart. Heruntergeladene Modelle, vorhandene Songs, Wiedergabe und Export bleiben erhalten.
+## Seit 0.1.13
 
-## Bibliothek, Vorlagen und Export
+**Stable Audio 3** steht im Musikgenerator unter Musik-Engine. Für ausgearbeitete Instrumentalstücke ist Medium F16 voreingestellt. Medium Q8 spart Speicherplatz. Die Obergrenze beträgt 6:20. Für musikalische Samples und Soundeffekte gibt es zwei spezialisierte Small-Modelle bis 2:00. Windows verwendet den mitgelieferten audio.cpp-Adapter für Vulkan. Die Gewichte lädt die App auf Wunsch mit Größen- und SHA-256-Prüfung. Bei ACE-Step übergibt der Schalter Rein instrumental die aktuelle Beschreibung an Stable Audio, wenn keine Stimmbegleitung gewählt ist. Die Wiedergabe und der Export stehen anschließend in der gewohnten Bibliothek zur Verfügung.
 
-- Für **Cover-Art** installierst du unter **Einstellungen → Modelle → Cover-Art** das Bildmodell SDXS-512 DreamShaper (rund 883 MB). Dort kannst du alle fehlenden Cover der Bibliothek erzeugen. Ein abgebrochener Lauf lässt sich dort für die übrigen Tracks erneut starten. Für einen einzelnen Track findest du **Cover-Art erzeugen** unter **•••**. Automatische Cover für neue Tracks aktivierst du unter **Einstellungen → Generierung**. Die Liste zeigt Miniaturen. Beim Überfahren des Covers oder beim Tastaturfokus erscheint das 512 × 512 Pixel große Original. Die PNGs entstehen offline aus Titel und Beschreibung und liegen neben der Audiodatei.
-- **Abspielen und verwalten:** Play startet den Waveform-Player. Mit dem Stern favorisieren, über die Suche filtern, Titel umbenennen und Songs in Ordnern organisieren.
-- **Varianten und Einstellungen:** **+** an einem Song erzeugt eine weitere Variante. Der Pfeil nach oben übernimmt dessen Vorgaben ins Formular; neue Songs speichern auch ihre Modellkombination.
-- **Audio exportieren:** Die Bibliothek bietet Originaldatei und WAV sowie MP3 mit 128, 192 oder 320 kbit/s über den mitgelieferten Encoder oder FFmpeg mit `libmp3lame`. AAC mit 192 kbit/s braucht FFmpeg mit AAC-Encoder oder den macOS-Systemencoder. Ogg/Opus mit 160 kbit/s benötigt FFmpeg mit `libopus`. Das Standardformat stellst du unter **Einstellungen → Bibliothek & Export** ein. **Alle laden** und der Ordnerdownload sammeln fertige Audiodateien im ZIP.
-- **Lyrics und MIDI exportieren:** **TXT** zeigt vorhandene Lyrics mit Textdownload. Text2midi-Ergebnisse lassen sich als `.mid` speichern.
-- **Audio als Anregung:** Eine Datei auf das Wellenform-Logo oben links ziehen oder das Logo anklicken. Die lokale Analyse liefert Vorschläge für Beschreibung, Stil, Tempo und weitere Songparameter.
-- **Idee aufnehmen:** Den Mikrofonknopf für eine 5–30 Sekunden lange Aufnahme gedrückt halten und summen, pfeifen oder singen. Beschreibung, Tempo und Tonart dienen als Anregung; die Melodie selbst wird nicht übernommen. Stil und Länge bleiben frei wählbar.
+**Bibliothek und Player** zeigen zuerst 100 Aufnahmen. Beim Scrollen lädt die Liste jeweils die nächsten 100. Suche und Filter berücksichtigen alle Titel. Ein gelber Stern markiert Favoriten. Autoplay steht unten im Player und ist anfangs ausgeschaltet. Es folgt der aktuellen gefilterten Reihenfolge und stoppt am Ende der Auswahl.
 
-### Stem-Separation
+**Cover und Analysevorlage** findest du in den Songdetails. Bilder erscheinen im Plattenetikett und in der Liste. Für neue Aufnahmen kannst du KI-Cover einschalten oder eigene Bilder verwenden. Titel und Dateiname einer Analysevorlage werden beim Generieren gespeichert. Zum Original öffnet die verknüpfte Bibliotheksaufnahme.
 
-Über **In Spuren aufteilen** in der Bibliothek und **Spurprojekte** lassen sich Titel und importierte Audiodateien lokal trennen. Die Laufzeit steht unter **Einstellungen → Modelle → Engines**. Unter **Trennmodelle → Modell hinzufügen** gibt es HTDemucs, HTDemucs 6s und MVSep Mega 53 für bis zu 53 einzeln auswählbare Spuren. [Bedienung, Plattformen und Tests](docs/stem-separation.md)
+**Stable Audio läuft als natives Modul im geöffneten Sioni Song Studio.** Der Modell-Download zeigt seinen Fortschritt im Generator. Beim Start erscheint der Auftrag in der vorhandenen Bibliothek und dieselbe Zeile wird nach der Berechnung abspielbar. Remix, Spurtrennung, Mixer und Auftragsliste öffnen sich im aktuellen Fenster. Die App sichert die bestehende Datenbank vor der ersten Erweiterung lokal.
 
-- **Spektralreparatur:** Im Stem-Mixer kannst du einen Zeit- und Frequenzbereich im Spektrogramm auswählen, isolierte Pfeiftöne suchen und die Bearbeitung vor dem Anwenden probehören. Die Reparatur läuft lokal auf der CPU und erzeugt eine Ersatzspur. Die Rohspur lässt sich wiederherstellen.
-- **Spuren und Mix exportieren:** Der Mixer exportiert Einzelspuren und den Mix als WAV (16/24 Bit PCM oder 32 Bit Float, 44,1/48 kHz, mono oder stereo) und bei verfügbaren Encodern als MP3, AAC oder Ogg/Opus. Das Spurpaket enthält synchronisierte Roh-WAVs und ein Manifest im ZIP.
+## Bedienung
 
-## Daten und Updates
+**Eigene Stimmen** findest du im Musikgenerator. Klicke auf **Stimme hinzufügen**, nimm mindestens fünf Sekunden auf und stoppe die Aufnahme. Höre sie an, gib ihr einen Namen und klicke auf **Stimme speichern**. Über **Neu aufnehmen** kannst du es sofort noch einmal versuchen. Für ein vorhandenes Profil wählst du die Stimme aus und klickst daneben auf **Stimme bearbeiten**. Dort kannst du sie umbenennen oder mit **Stimme löschen** und **Endgültig löschen** das Profil samt seiner lokalen WAV-Datei entfernen. Beim ersten Löschen öffnet Windows eine Ordnerauswahl für den angezeigten Ordner **Stimmen**. Aufträge, die die Stimme noch brauchen, müssen zuerst fertig sein. Deine fertigen Songs und die ursprünglich importierte Datei bleiben erhalten.
 
-Bibliothek und Einstellungen liegen in `music.db`; Modelle und Songs bleiben außerhalb des App-Bundles. Standardmäßig verwendet die App diese Datenordner:
+**Kurztest** steht im Generator neben **Generieren**. Im Lyrics-Feld markierte Wörter werden in den Kurztest übernommen. Im Dialog lässt sich ein ganzer Abschnitt auswählen oder der Ausschnitt bearbeiten. Bei einem Instrumental verwendet der Test die Beschreibung und die Instrumentaleinstellungen. Jeder Kurztest erzeugt eine Aufnahme. Über **Vollfassung erzeugen** in den Songdetails rufst du später die ursprünglichen Einstellungen, die ganze Textvorlage und die volle Länge wieder auf. Beide Aufträge verwenden denselben Seed. Die Musik-Engine arrangiert die Vollfassung neu.
 
-| Plattform | Datenordner |
-| --- | --- |
-| macOS | `~/Library/Containers/de.alphatester.music-generator/Data/Library/Application Support/de.alphatester.music-generator/` |
-| Windows | `%LOCALAPPDATA%\de.alphatester.music-generator\` |
-| Linux | `$XDG_DATA_HOME/de.alphatester.music-generator/`, normalerweise `~/.local/share/de.alphatester.music-generator/` |
+**Songversionen** erscheinen in der Bibliothek und in der Mitte des Musikgenerators einzeln. Jede Aufnahme trägt den Songtitel und hat einen eigenen Abspielknopf und eine eigene Kategorie. Das gilt auch für früher erzeugte Versionen. Über **Auswählen** kannst du zwei Aufnahmen markieren und den **A/B-Hörvergleich** öffnen.
 
-Modell- und Song-Ordner lassen sich separat wählen. Beim Wechsel des Song-Ordners werden bestehende Songs an den neuen Ort verschoben; den Hinweis im Assistenten vor dem Fortfahren beachten. Auf macOS externe Ordner über den Auswahldialog freigeben. Protokolle stehen unter `logs/`, insbesondere `desktop.log`, `ace-server.log` und bei separatem Sprachmodell `ace-lm.log`.
+**Text synchronisieren** öffnet den Zeileneditor für die gewählte Aufnahme. Starte die Wiedergabe und drücke zu Beginn jeder gesungenen Zeile die Leertaste. Mit **Zeilenende setzen** lässt sich eine Gesangspause markieren. Für einzelne Korrekturen kannst du zu einer Zeile springen und ihre Zeit in Sekunden ändern. Speichern übernimmt auch einen teilweise markierten Text. **Automatische Markierung verwenden** setzt die manuelle Zuordnung dieser Aufnahme nach Bestätigung zurück.
 
-macOS-Pakete mit Sparkle können Updates des jeweiligen Kanals im Hintergrund laden und beim Beenden installieren. Installiere die erste Version mit Sparkle einmalig aus dem DMG in „Programme“ und wähle in den Einstellungen den Kanal des installierten Pakets. Im App-Menü startet „Nach Updates suchen“ die Prüfung direkt. Daily (Nightly) und Develop erscheinen auch ohne Apple-Notarisierung mit Update-Notes auf GitHub. Pakete ohne Sparkle, Kanalwechsel und Updates unter Windows und Linux laufen über den angebotenen Download. Für eine Sicherung die App schließen und den Datenordner sowie separat gewählte Song-Ordner kopieren; Modelle können zusätzlich gesichert oder erneut geladen werden. Beim Wechsel von älteren Installationen die Importfunktion verwenden, damit die ursprünglichen Daten erhalten bleiben. Details zu Ordnerfreigaben und Profilwechseln: [Daten und Updates](docs/desktop.md#data-and-updates).
+**Generierungszeiten** in den Songdetails zeigen die tatsächliche Laufzeit und die von der Engine gemeldeten Phasen. Zeiträume ohne Phasenmeldung werden gesondert ausgewiesen. Für die Restzeit verwendet das Studio den Median der bis zu zwölf jüngsten passenden abgeschlossenen Läufe. Die Anzeige erscheint ab drei Messungen auf dieser Installation mit passendem Gerät, Modell, Dauer, Iterationen und Gesangsprofil. Frühere Aufnahmen besitzen häufig nur die Gesamtlaufzeit.
 
-## Erprobung und bekannte Grenzen
+**Vorlagen** speichern Modell, Stil, Sprache, Stimme und Reglereinstellungen unter einem eigenen Namen. Beim Anwenden bleibt der aktuelle Songentwurf erhalten. Vorlagen wechseln bei Bedarf die Musik-Engine. Eine auf diesem Gerät fehlende Stimme lässt sich neu zuweisen. Vorlagen, manuelle Zeitmarken, Kurztest-Einstellungen und Phasendaten sind Bestandteil der Bibliothekssicherung. Das Studio kann auch Sicherungen aus Version 0.1.8 öffnen. Aufnahmen eigener Stimmprofile sind gerätegebunden.
 
-Automatisierte Frontend-, Rust- und Pakettests sowie native CI-Prüfungen sind im Projekt vorhanden. Die [Verifikationsdokumentation](docs/verification.md) hält die jeweiligen Teststände und tatsächliche Generierungsversuche auf Apple Silicon fest. Paket- und Engine-Starttests ersetzen keine vollständige Prüfung auf jeder Zielhardware.
+## Quellstand und Build
 
-- Intel-Macs sind experimentell und rechnen ausschließlich auf der CPU.
-- Echte Generierung mit allen Modellfamilien und Quantisierungen sowie mit der Linux-CUDA-Ausgabe auf unterstützter NVIDIA-Hardware bleibt gesondert zu prüfen.
-- Zehn-Minuten-Songs auf Intel-Macs und Rechnern mit 8 GB sowie vollständige GUI-/Audio-Tests auf den Mindestversionen der Betriebssysteme stehen noch aus.
-- Physische Mikrofonaufnahme und tatsächliche VoiceOver-/NVDA-/JAWS-Bedienung sind in der dokumentierten Abnahme noch offen.
-- Ältere macOS-Testausgaben und PR-Builds können beim Start eine Prüfung durch macOS erfordern.
+Der archivierte Stand 0.1.11 liefert die Sioni-Oberfläche und die lokalen Erweiterungen. Der Basishost stammt aus dem originalen Setup 0.1.8 mit SHA-256 **993fb02d6eb461e0d6f497c2a5de82d666301cdfe4e92795e8e1042e01b800ce**. Der Produktionshost in **studio** enthält die bearbeitbaren Rust-, TypeScript- und C++-Quellen auf Basis von Music Generator Desktop daily-404. Dieser Quellstand enthält beide Frontend-Bundles und alle Sioni-Integrationswerkzeuge. Der ältere kompilierte Sioni-Basishost wird beim Build aus dem Originalinstaller übernommen. Für den älteren Host liegt kein vollständiges Rust-Quellarchiv vor. Für die Längenanpassung `vorgebaut/SioniSongFit.dll` zusammen mit den Lizenztexten nach `studio/src-tauri/resources/engine/duration` kopieren. Der CMake-Build in `studio/scripts/desktop/duration-runtime` enthält die dafür benötigten Quellen und Header.
 
-## Entwickeln und bauen
+1. Unter **studio** die Desktop-Oberfläche mit den Versionen aus **package-lock.json** bauen. Dafür im Verzeichnis `studio` zuerst `npm ci` und dann `npm run build` ausführen.
+2. Die geprüften Laufzeitpakete mit `python3 tools/prepare_production.py /pfad/zum/cache` bereitstellen. Für den Stable-Audio-Adapter `python3 tools/stable_windows.py /pfad/zum/cache --compiler /pfad/zu/x86_64-w64-mingw32-clang++` ausführen. In einer Visual-Studio-x64-Umgebung funktioniert auch `--compiler cl`.
+3. Der für dieses Setup gebaute Studiokern liegt im Quellpaket unter **vorgebaut/SioniStudioCore.dll**. Für Änderungen an den Werkzeugansichten esbuild 0.25.12 bereitstellen und im Unterordner `studio` den Befehl `node scripts/build-sioni-panels.mjs` ausführen. Die Umgebungsvariable `ESBUILD_MODULE` kann auf die lokale esbuild-Installation zeigen. Das native Modul anschließend im Projektstamm mit `cargo build --manifest-path studio/src-tauri/Cargo.toml --release --locked --features tauri/custom-protocol --lib` bauen. Auf Linux funktioniert Cross-Kompilierung mit LLVM-MinGW und dem Rust-Ziel `x86_64-pc-windows-gnu`.
+4. Für den lokalen Windows-Titelgenerator den im Feld `engine` von `studio/models/title-model.json` angegebenen, SHA-256-geprüften llama.cpp-Quellstand verwenden. Mit CMake `studio/scripts/desktop/title-runtime` konfigurieren, `LLAMA_SOURCE` auf diesen Quellbaum setzen und das Ziel `SioniSongTitle` in Release-Konfiguration für x64 bauen. Die DLL wird als `studio/src-tauri/resources/engine/title/SioniSongTitle.dll` verpackt. Eine vorgebaute Kopie liegt unter `vorgebaut/SioniSongTitle.dll`.
+5. Bei Änderungen am Hauptfrontend die Bundles mit `sh tools/bundle.sh` und esbuild 0.25.12 aktualisieren. Python 3.11 oder neuer und libbrotlienc/libbrotlidec werden zur Paketierung unter Linux x64 benötigt.
 
-Node.js 24+, Rust und die nativen [Tauri-Bauvoraussetzungen](https://v2.tauri.app/start/prerequisites/) werden nur für die Entwicklung benötigt.
+~~~sh
+SIONI_BUILD_ROOT="$PWD/build" python3 tools/build.py /pfad/Sioni-Song-Studio-0.1.8-Setup-Windows-x64.exe --studio-module /pfad/SioniStudioCore.dll
+~~~
 
-```sh
-npm ci
-npm run engine:prepare
-npm run dev
-```
+## Prüfungen
 
-Der Dev-Start lädt die Desktop-Oberfläche über Vite mit React Fast Refresh. Änderungen an React-Komponenten und CSS erscheinen direkt im App-Fenster.
+Die Oberflächentests laden den tatsächlichen Release-Bundle in Chromium. Die Musikgenerierung wird an der nativen IPC-Schnittstelle simuliert. Die Wiedergabetests verwenden WAV-Audiodaten und den regulären Studioplayer. Der Sicherungsrundlauf verwendet echte SQLite-Datenbanken, das native Rust-Importmodul und voneinander getrennte Profile.
 
-```sh
-npm run lint
-npm run build
-npm test
-npm run test:desktop
-cargo test --manifest-path src-tauri/Cargo.toml --locked
-npm run bundle
-```
+~~~sh
+python3 tests/browser.py build/ui-work --chrome /pfad/zu/chromium
+python3 tests/workbench.py build/ui-work --chrome /pfad/zu/chromium
+python3 tests/voices.py build/ui-work --chrome /pfad/zu/chromium
+python3 tests/song_text.py build/ui-work --chrome /pfad/zu/chromium
+python3 tests/performance.py build/ui-work --chrome /pfad/zu/chromium --output /tmp/sioni-ui.json
+python3 tests/migration.py build/ui-base build/ui-work --chrome /pfad/zu/chromium
+cargo build --locked --manifest-path tests/import-runner/Cargo.toml
+python3 tests/roundtrip.py build/ui-work --chrome /pfad/zu/chromium --runner tests/import-runner/target/debug/sioni-import-roundtrip
+~~~
 
-Die plattformspezifischen Pipelines stehen in `.github/workflows/desktop.yml`. Build, Datenablage, Import, Signierung und manuelle Abnahme beschreibt [docs/desktop.md](docs/desktop.md).
 
-React-Einstiegspunkte, Zustandsgrenzen, Event-Synchronisierung und Frontend-Tests beschreibt [docs/frontend.md](docs/frontend.md). Die bestehende typisierte Tauri-Schnittstelle bleibt die Grenze zum Rust-Backend; nach dem Modell-Download benötigt die Oberfläche keine Netzwerkverbindung.
+Die Instrumentalprüfung mit audio.cpp 0.9.5 hat für **Medium Q8** und **Small Music Q8** jeweils fünf Sekunden Stereo-PCM mit 44.100 Hz, 220.500 Sampleframes und unterschiedlichen Kanälen erzeugt. Diese beiden Hörproben wurden auf der CPU gerechnet. Der Windows-x64-Installer enthält den Vulkan-Adapter. Messwerte einer physischen Radeon RX 7900 XT stehen noch aus.
 
-## Dokumentation
+Die Bibliotheksprüfung umfasste 1.005 Aufnahmen, den Autoplay-Wechsel von Nummer 100 auf 101, das Ausschalten mitten im Song und die Suche im gesamten Bestand. Die Importprüfung stellte 506 Aufnahmen einschließlich Zuordnungen, Playlists und vorhandenen Audiodateien wieder her.
 
-Die eigenständige [Astro-/Starlight-Website](docs/site/README.md) unter `docs/site/` enthält deutsche und englische Installationsseiten sowie Versionshinweise zu v0.3.0 und v0.2.0. Dort stehen auch Vorschau-Befehle und Hinweise, um Texte und Bilder echter Installationen per Pull Request zu ergänzen. Der separate Workflow `.github/workflows/docs.yml` prüft und veröffentlicht die Dokumentation über GitHub Pages; die einmalige Pages-Einrichtung ist in der Beitragsanleitung beschrieben.
-
-## Aufbau
-
-| Bereich | Inhalt |
-| --- | --- |
-| `frontend/` | React-Einstiege für Hauptfenster/Splash, Übersetzungen, Fachlogik und TypeScript-Tauri-Schnittstelle |
-| `frontend/react/` | Fachlich gegliederte Komponenten/Hooks, Router, Query-/Event-Verwaltung und Tailwind-Styles |
-| `src-tauri/` | Rust-Backend, SQLite, Queue, Download- und Engine-Verwaltung |
-| `models/` | Versionierte Modell-/Engine- und WebView2-Downloadmanifeste |
-| `scripts/desktop/` | Vorbereitung der Engine und fertige Plattformpakete |
-| `static/` | Bilder, vendorter Waveform-Player und Lizenztexte |
-| `assets/music-generator-overview.png` | Beispiel-Screenshot für diese README |
-| `docs/legacy/` | Archivierter Ubuntu-Installer mit historischem Kontext, gilt nicht für Desktop |
-
-In diesem Repository ersetzt der Desktopbetrieb den Python-Webserver und die Installations-/ON/OFF-Skripte. Die Web-App und ihre weitere Pflege bleiben im Repository [music-generator](https://github.com/rabbitfiremediacreation/music-generator) erhalten. Die alten Installationsanleitungen und PDF-Dokumentwerkzeuge wurden aus diesem Desktop-Repository entfernt.
-
-## Lizenz
-
-Der Anwendungscode steht unter [MIT](LICENSE). Hinweise zu Engine, Modellen und weiteren Komponenten: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Die Windows-ACE-Engine lässt sich mit `tools/ace_windows.py` und den beiden dort geprüften Quellarchiven für ACE 6013134 und GGML 2eddaf9 reproduzieren. Alle Quellen der Modellerweiterung liegen unter `studio/scripts/desktop` und `studio/src-tauri/src`.

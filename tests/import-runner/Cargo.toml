@@ -1,0 +1,15 @@
+[package]
+name = "sioni-import-roundtrip"
+version = "0.1.8"
+edition = "2021"
+publish = false
+
+[dependencies]
+rusqlite = {version = "0.32", features = ["backup","bundled"]}
+serde = {version = "1", features = ["derive"]}
+serde_json = "1"
+fs2 = "0.4"
+tokio-util = "0.7"
+thiserror = "2"
+uuid = {version="1", features=["v4"]}
+tracing = "0.1"

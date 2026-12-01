@@ -1,0 +1,139 @@
+{
+  "id": "workbench",
+  "title": [
+    "Songs erstellen und verwalten",
+    "Create and organise recordings"
+  ],
+  "entries": [
+    {
+      "title": [
+        "Automatische Länge oder feste Videolänge",
+        "Automatic duration or fixed video length"
+      ],
+      "body": [
+        "Automatisch schätzt die Dauer aus Beschreibung, Songstruktur, Text und Tempo innerhalb der Grenzen des Modells. Die Dauer einer Analysevorlage fließt als Orientierung ein. Ein Jingle bleibt auch mit einer langen Vorlage kurz. Wähle Feste Länge und stelle den Regler auf Minuten und Sekunden. Die Pfeiltasten ändern die Länge um eine Sekunde. Nach der Aufnahme misst Sioni die Dauer und passt das Tempo bei Bedarf unter Beibehaltung der Tonhöhe an. Größere Abweichungen können hörbar sein.",
+        "Automatic duration uses the description, arrangement, lyrics and tempo within the selected model’s limits. A reference track can influence pacing. A jingle stays short even with a long reference. Choose Fixed duration to set minutes and seconds. Use the arrow keys to adjust by one second. Sioni measures the audio and adjusts the tempo while preserving pitch when needed. Larger changes may be audible."
+      ]
+    },
+    {
+      "title": [
+        "Songanalyse für alle Musikmodelle",
+        "Song analysis with any music model"
+      ],
+      "body": [
+        "Als Analysevorlage verwenden steht in den Songdetails. Eine Datei öffnest du oben über die Songanalyse. Das Ergebnis füllt den ausgewählten Generator. Bei Stable Audio fließen Tempo und Tonart in die Musikbeschreibung ein. Kann das Analysemodell die Datei nicht auswerten, misst Sioni lokal Länge, Dynamik und bei deutlichem Puls das Tempo. Einen manuell gewählten Zeitwert behält die App.",
+        "Choose Use as analysis source in the song details, or open a file from the audio analysis button. The active generator receives the results. Stable Audio uses tempo and key in its prompt. If model analysis is unavailable, the studio measures duration, dynamics and tempo when a pulse is clear. A fixed target duration is preserved."
+      ]
+    },
+    {
+      "title": [
+        "Vom Refrain zur Vollfassung",
+        "From a chorus to a full version"
+      ],
+      "body": [
+        "Markiere im Lyrics-Feld die Zeilen, die du hören möchtest, und klicke neben Generieren auf Kurztest. Im Dialog kannst du auch eine Strophe wählen oder den Ausschnitt bearbeiten. Wähle die Länge und klicke auf Kurztest erzeugen. Für Instrumentals entfällt der Textausschnitt. Du findest die Aufnahme in der Songliste. Öffne sie und klicke auf Vollfassung erzeugen, um mit der ursprünglichen Länge, dem vollständigen Text und demselben Seed einen neuen Song zu erzeugen. Das Arrangement kann sich dabei ändern.",
+        "Select the lines to hear in the lyrics editor and choose Short test next to Generate. You can also select a section or edit the excerpt in the dialog. Pick a duration and generate the test. Instrumental tests use the description alone. Select the resulting recording in the library and choose Generate full version to use the original length, complete lyrics and the same seed. The arrangement may change."
+      ]
+    },
+    {
+      "title": [
+        "Songversionen anhören",
+        "Listen to song versions"
+      ],
+      "body": [
+        "Jede erzeugte Version hat in der Bibliothek und in der mittleren Liste des Musikgenerators eine eigene Zeile. Jede Aufnahme trägt den Songtitel und hat ihren eigenen Abspielknopf. Für einen direkten Hörvergleich klicke auf Auswählen, markiere zwei Aufnahmen und öffne den A/B-Hörvergleich.",
+        "Each version has its own row in the library and in the middle of the music generator. Each recording shows the song title and has its own play button. To compare two recordings, choose Select, mark both songs and open A/B comparison."
+      ]
+    },
+    {
+      "title": [
+        "Lyrics auf Gesang und Pausen abstimmen",
+        "Time lyrics to vocals and breaks"
+      ],
+      "body": [
+        "Neben Lyrics wählst du die Markierung. Nach Zeitmarken folgt den Stellen, die sich zuordnen lassen. Die Anzahl zeigt, wie viele Zeilen Zeiten haben. Klassisch (geschätzt) verwendet das frühere Verfahren. Es verteilt Zeilen ohne Treffer anhand ihrer Textlänge über die noch verfügbare Spielzeit. Mit ≈ gekennzeichnete Zeiten sind Näherungen und können besonders nach Instrumentalpausen abweichen. Du kannst während des Hörens wechseln. Über Zeitmarken blendest du rechts an den Zeilen die Uhrzeiten ein oder aus. Beides bleibt gespeichert. Mit Text synchronisieren setzt du beim Hören per Leertaste den Zeilenanfang und bei Bedarf über Zeilenende setzen das Ende. Speichern übernimmt deine Korrekturen für diesen Song.",
+        "Beside Lyrics, choose how the active line follows playback. By timestamp follows matching passages and shows how many lines have timing. Classic (estimated) restores the earlier method. It distributes unmatched lines over the remaining time by text length. Times marked ≈ are approximate and may drift, particularly after instrumental breaks. You can switch while listening. Timestamps independently shows or hides times on the right. Both choices are saved. In Sync lyrics, press Space to set a line start and use Set line end before a pause. Save applies your corrections to this song."
+      ]
+    },
+    {
+      "title": [
+        "Generierungszeiten lesen",
+        "Read generation times"
+      ],
+      "body": [
+        "Klappe rechts Generierungszeiten auf. Die App zählt die Phasen, die die Engine tatsächlich meldet, und weist Zeiten ohne Phasenmeldung gesondert aus. Ältere Songs können nur eine Gesamtzeit enthalten. Nach drei abgeschlossenen, vergleichbaren Läufen schätzt das Studio die Restzeit aus deinen lokalen Messungen. Modell, Gerät, Länge, Iterationen und Gesangseinstellungen fließen in den Vergleich ein.",
+        "Expand Generation times in the details. The studio times the phases reported by the engine and shows time without a phase report separately. Older tracks may only have a total time. After three completed, comparable runs, the studio estimates remaining time using local measurements for the same model, device, duration, steps and vocal settings."
+      ]
+    },
+    {
+      "title": [
+        "Generator-Vorlagen wiederverwenden",
+        "Reuse generator templates"
+      ],
+      "body": [
+        "Stelle Modell, Stil, Stimme und Regler ein. Öffne Vorlagen im Generator, gib der neuen Vorlage einen Namen und speichere die aktuellen Einstellungen. Später öffnest du die Liste und klickst auf Vorlage anwenden. Deine aktuelle Songbeschreibung, der Titel und dein Text bleiben erhalten. Du kannst eine Vorlage überschreiben oder löschen. Die Bibliothekssicherung enthält auch Vorlagen und manuelle Zeitmarken.",
+        "Set up the model, style, voice and controls. Open Templates in the generator, name the new template and save your current settings. Later, select it and choose Apply template. Your current song description, title and lyrics stay in the draft. You can replace or delete a template. Library backups also include templates and manual timings."
+      ]
+    },
+    {
+      "title": [
+        "Instrumentalstücke mit Stable Audio",
+        "Instrumental music with Stable Audio"
+      ],
+      "body": [
+        "Wähle im Musikgenerator Stable Audio 3. Medium F16 erzeugt längere Arrangements bis 6:20. Medium Q8 benötigt weniger Modellspeicher. Small Music eignet sich für musikalische Samples bis 2:00. Small SFX ist für Geräusche gedacht. Modell laden öffnet die Modellauswahl mit Größe, Quelle und Lizenz. Nach dem Download läuft die Erzeugung lokal. Beschreibe Instrumente, Rhythmus, Stimmung und Entwicklung. Ein Seed hält die Zufallsauswahl für weitere Versuche fest.",
+        "Choose Stable Audio 3 in the generator. Medium F16 is for arrangements up to 6:20. Medium Q8 uses a smaller model file. Small Music creates musical samples up to 2:00. Small SFX is for sound effects. Get model opens the model picker with the size, source and terms. Rendering runs locally after download. Describe instrumentation, rhythm, mood and progression. A seed fixes the random selection for later takes."
+      ]
+    },
+    {
+      "title": [
+        "Durch die Bibliothek hören",
+        "Playing through the library"
+      ],
+      "body": [
+        "Die ersten 100 Songs erscheinen sofort. Am Ende des sichtbaren Abschnitts lädt die Liste weitere 100. Suche, Favoriten und Kategorien erfassen den ganzen Bestand. Der gelbe Stern kennzeichnet Favoriten. Mit Autoplay im unteren Player folgt auf die aktuelle Aufnahme der nächste spielbare Song der gefilterten Liste. Am Ende stoppt der Player. Unter dem Titel steht die Kategorie des abgespielten Songs in ihrer Bibliotheksfarbe.",
+        "The library initially displays 100 recordings and loads another 100 near the bottom. Search, favourites and categories cover the entire collection. A yellow star marks favourites. Autoplay in the bottom player continues with the next playable song in the filtered list and stops at the end."
+      ]
+    },
+    {
+      "title": [
+        "Cover auf der Schallplatte",
+        "Artwork on the record"
+      ],
+      "body": [
+        "Öffne beim Plattenteller Cover gestalten. Du kannst ein Bild auswählen oder lokal ein KI-Cover aus den Songdaten erzeugen. Das erste KI-Cover benötigt den einmaligen Modelldownload. Automatisch für neue Songs gilt für ACE-Step und Stable Audio. Das Cover wird auch erzeugt, wenn du einen anderen Song geöffnet hast. Eigene Bilder behalten Vorrang.",
+        "Open the artwork controls beside the record. Choose your own picture or generate a local AI cover from the song details. AI covers require a one-time model download. Automatic artwork applies to ACE-Step and Stable Audio, even while you are viewing another track. Imported pictures take priority."
+      ]
+    },
+    {
+      "title": [
+        "Remix, Einzelspuren und Mixer",
+        "Remix, stems and mixer"
+      ],
+      "body": [
+        "Im Bibliothekskopf öffnet Produktion die Werkzeuge. Für einen Remix kannst du die gewählte Aufnahme oder eine Audiodatei als Quelle verwenden. Die Spurtrennung erstellt mit Demucs ein Projekt mit vier oder sechs Spuren. Im Mixer regelst du Lautstärke und Panorama und hörst einzelne Spuren an. Ein exportierter Mix und fertig erzeugte Songs erscheinen in deiner Bibliothek.",
+        "Open Production in the library header. Start a remix from the selected recording or an audio file. Demucs separates it into a four- or six-stem project. Use the mixer to adjust volume and pan and to audition individual stems. Exported mixes and finished songs appear in the main library."
+      ]
+    },
+    {
+      "title": [
+        "Die Analysevorlage wiederfinden",
+        "Finding an analysis source"
+      ],
+      "body": [
+        "Unter Analysevorlage in den Songdetails steht der ursprüngliche Songtitel oder der importierte Dateiname. Zum Original öffnet eine vorhandene Bibliotheksaufnahme. Mikrofonaufnahmen tragen eine eigene Kennzeichnung. Die Zuordnung wird beim Erstellen gespeichert.",
+        "Analysis source in the song details shows the original title or imported filename. Open original locates an existing library recording. Microphone sources are identified separately. The association is saved when you generate a song."
+      ]
+    },
+    {
+      "title": [
+        "Eine Stimme umbenennen oder löschen",
+        "Rename or delete a voice"
+      ],
+      "body": [
+        "Wähle das gespeicherte oder importierte Profil unter Eigene Stimmen im Musikgenerator. Über Stimme bearbeiten kannst du den Namen ändern und speichern. Stimme löschen und Endgültig löschen entfernen das Profil und die lokale Hörprobe. Wähle beim ersten Löschen den angezeigten Ordner Stimmen aus. Fertige Songs und deine ursprüngliche Audiodatei bleiben erhalten. Braucht ein wartender oder laufender Song die Stimme, kannst du sie nach Abschluss des Auftrags löschen.",
+        "Select the saved or imported profile under Own voices in the music generator. Choose Edit voice to rename and save it. Delete voice followed by Delete permanently removes the profile and its local sample. The first deletion asks you to choose the indicated Stimmen folder. Completed songs and original imports are kept. A voice used by a running or queued song can be removed after the job finishes."
+      ]
+    }
+  ]
+}

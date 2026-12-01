@@ -1,0 +1,90 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Sioni Song Studio",
+  "version": "0.1.19",
+  "identifier": "de.sioni.songstudio.produktion",
+  "build": {
+    "beforeDevCommand": "npm run build:mobile && npm run dev:frontend",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "splash",
+        "create": false,
+        "title": "Sioni Song Studio",
+        "url": "splash.html",
+        "width": 480,
+        "height": 440,
+        "center": true,
+        "decorations": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "shadow": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#0c0f14"
+      },
+      {
+        "label": "main",
+        "create": false,
+        "acceptFirstMouse": true,
+        "title": "Sioni Song Studio",
+        "width": 1600,
+        "height": 900,
+        "minWidth": 480,
+        "minHeight": 560,
+        "decorations": false,
+        "resizable": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#0c0f14",
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost cover-thumb: http://cover-thumb.localhost data:; connect-src 'self' blob: ipc: http://ipc.localhost audio-analysis: http://audio-analysis.localhost asset: http://asset.localhost; media-src 'self' asset: http://asset.localhost blob:; font-src 'self'; object-src 'none'; base-uri 'self'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost cover-thumb: http://cover-thumb.localhost data:; connect-src 'self' blob: ipc: http://ipc.localhost audio-analysis: http://audio-analysis.localhost asset: http://asset.localhost ws://127.0.0.1:1420; media-src 'self' asset: http://asset.localhost blob:; font-src 'self'; object-src 'none'; base-uri 'self'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "resources": {
+      "resources/text2midi/text2midi.py": "text2midi/text2midi.py",
+      "resources/text2midi/decoder.py": "text2midi/decoder.py",
+      "resources/text2midi/vocab_remi.json": "text2midi/vocab_remi.json",
+      "resources/text2midi/LICENSE.upstream": "text2midi/LICENSE.upstream",
+      "resources/text2midi/LICENSE.vocab": "text2midi/LICENSE.vocab",
+      "resources/text2midi/NOTICE": "text2midi/NOTICE",
+      "resources/text2midi/install.sh": "text2midi/install.sh",
+      "resources/text2midi/requirements-macos-arm64-py312.txt": "text2midi/requirements-macos-arm64-py312.txt",
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "infoPlist": "Info.plist",
+      "entitlements": "Entitlements.plist"
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    }
+  }
+}

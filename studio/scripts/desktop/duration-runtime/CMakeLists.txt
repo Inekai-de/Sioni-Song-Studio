@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(SioniSongFit LANGUAGES CXX)
+add_library(SioniSongFit SHARED song-fit.cpp)
+target_compile_features(SioniSongFit PRIVATE cxx_std_17)
+set_target_properties(SioniSongFit PROPERTIES PREFIX "")
+if(MINGW)
+  target_link_options(SioniSongFit PRIVATE -static)
+endif()

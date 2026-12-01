@@ -1,0 +1,32 @@
+Sioni Song Studio 0.1.11 · Prüfstand vom 30. November 2026
+
+Songtitel und Lyrics
+• Zwei gespeicherte Aufnahmen mit Variantenbuchstaben aus 0.1.10 erschienen nach dem Profilwechsel einzeln unter ihrem ursprünglichen Titel. Beide Abspielknöpfe wählten ihre eigene Song-ID. Eigene Kategorie und Farbe blieben nach dem Neustart erhalten.
+• Zwei neue Aufnahmen über das normale Generatorformular erhielten den vorgegebenen Titel „Kein Plan B“. Der Test prüfte die Anforderung von zwei Versionen an der nativen Schnittstelle und beide zurückgemeldeten Songs in der Oberfläche.
+• „Von A nach B“, einzeln gesungene Buchstaben, Umlaute und eigene LRC-Titel blieben erhalten. Ein alter automatisch beschrifteter LRC-Titel wurde in der Textausgabe bereinigt. Eine reine Abschnittsmarke in den Modell-Metadaten verdrängte vorhandene Lyrics nicht mehr.
+• Zwischenablage, UTF-8-Bytes und Zeilenenden der TXT-Datei, Abbrechen im Dateidialog sowie der alternative Downloadweg wurden geprüft. Der Download-Dialog übergab bei WAV, MP3 mit 128/192/320 kbit/s, FLAC und OGG jeweils die gewählte Song-ID, das Format und den passenden Dateinamen.
+• Der mitgelieferte Windows-Encoder exportierte drei Sekunden Stereo-Ton als MP3 mit 128, 192 und 320 kbit/s, als FLAC und als Ogg Vorbis. Alle fünf Dateien ließen sich unabhängig dekodieren. Alle drei MP3-Bitraten stimmten, und FLAC ergab bytegenau das ursprüngliche PCM-Signal.
+
+Bibliothek, Player und Generator
+• Suche, Kategorieänderungen, Farbbadges, Mehrfachauswahl, Playlist-Reihenfolge, feste Suchleiste und unabhängiges Scrollen bei 940, 1.280, 1.600 und 2.048 Pixeln Fensterbreite geprüft.
+• Wechsel zwischen gleichnamigen Aufnahmen mit absichtlich verzögertem Audioabruf, Pause, Fortsetzen und automatische Wiedergabe in einer Playlist geprüft.
+• Manueller Zeileneinsatz, Pausen und Korrekturen geprüft. Bei langem Text stoppte der alte Hintergrundabgleich nach einem Songwechsel. Der echte Abgleich-Worker verarbeitete den nächsten Testtext. Ein Sprung in der Aufnahme markierte die dazugehörige Zeile und scrollte sie ins sichtbare Fenster.
+• Mikrofonaufnahme, Umbenennen, Löschen, Wiederaufnahme nach Unterbrechung sowie Generatorvorlagen, Kurztests, Vollfassung und Phasenzeiten geprüft.
+• Die Sicherung mit 506 Songs wurde über das Rust-Importmodul in einem anderen Profil wiederhergestellt. Geprüft wurden Audiodateien, Cover, Hörmarken, Playlist-Reihenfolge, beschädigte Sicherungen, Wiederaufnahme eines unterbrochenen Imports und eine Sicherung aus 0.1.8.
+
+Leistungsmessung der Oberfläche
+Chromium, 2.048 × 1.105 Pixel, 1.000 lokale Testeinträge, davon zunächst 120 sichtbar. Zeit von der Eingabe bis zum ersten Bild mit der erwarteten Trefferliste. Median aus fünf Suchen bzw. Filterwechseln. Beim Fortschritt wurden drei Folgen von je 24 Meldungen eines simulierten Auftrags gemessen. Die Testinstrumentierung zählte die Aufrufe der Zeilenkomponente.
+
+Messung | 0.1.10 | 0.1.11
+Suche nach „Black Knight“ | 295,1 ms | 168,8 ms
+Suchfeld leeren | 513,9 ms | 232,5 ms
+Kategorie ohne Treffer wählen | 17,4 ms | 19,2 ms
+Kategoriefilter aufheben | 186,6 ms | 193,1 ms
+JavaScript-Laufzeit für 24 Fortschrittsmeldungen | 503,4 ms | 21,1 ms
+Aufrufe aller sichtbaren Songzeilen bei 24 Meldungen | 2880  | 24 
+Davon unbeteiligte Songzeilen | 2856  | 0 
+
+Die Messungen betreffen die Oberfläche. Es gab in dieser Umgebung keinen Lauf der Musikmodelle auf einer RX 7900 XT.
+
+Windows-Installer
+Inno Setup installierte zuerst die veröffentlichte Version 0.1.10 und aktualisierte dasselbe Verzeichnis auf 0.1.11 unter Wine 11.23. Beide Läufe meldeten Exitcode 0. Die installierte Programmdatei stimmte byteweise mit dem Release überein. Die Windows-Registrierung meldete 0.1.11, und die Testdatei im Musikordner war nach dem Update vorhanden. Zusätzlich wurden alle 23 eingebetteten Oberflächenressourcen im ausgelieferten Setup kontrolliert. Die 342 weiteren komprimierten Nutzdatenströme entsprachen ihrer geprüften Basis.

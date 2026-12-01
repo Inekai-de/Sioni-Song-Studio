@@ -1,0 +1,28 @@
+.studio-library-tools{padding:2px 0 6px;flex:none;min-width:0}
+.studio-tools-line,.studio-actions,.audition-cue,.audition-match{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.studio-tools-line select,.studio-tools-line button{font:inherit;font-size:12px;min-height:26px}
+.studio-tools-line select{width:auto;max-width:min(190px,100%);padding:3px 7px}
+.studio-tools-line .studio-backup-open{margin-inline-start:auto}
+.studio-tools-line button[aria-pressed=true],.audition-sides button[aria-pressed=true]{border-color:var(--accent,#327baf);background:var(--active,#233c52)}
+.studio-selection{padding-top:6px}.studio-selection label,.audition-match{display:inline-flex;align-items:center;gap:5px}
+.studio-selection input,.studio-song-check,.audition-match input{appearance:auto;width:15px;height:15px;min-width:15px;padding:0;margin:0;accent-color:var(--accent,#377fb8);cursor:pointer}
+#library .song:has(.studio-song-check){grid-template-columns:auto auto minmax(0,1fr) auto}
+.studio-song-check{align-self:center}.studio-more{align-self:center;margin:8px}
+.studio-lists,.studio-compare,.studio-backup{width:min(560px,93vw);max-height:85vh;overflow:auto}
+.studio-lists form,.studio-backup section,.studio-compare .studio-actions,.audition-cue,.audition-match,.studio-task-status{margin-block:12px}
+.studio-lists .field{margin:8px 0}.studio-playlist-order{padding-inline-start:2.1em;overflow:auto;max-height:32vh}
+.studio-playlist-order li{padding:5px 0;cursor:grab;border-bottom:1px solid var(--border,#36404a)}
+.studio-playlist-order li>div{display:inline-flex;gap:3px;vertical-align:middle}
+.studio-order-name{display:inline-block;width:calc(100% - 110px);vertical-align:middle;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.studio-playlist-order button{min-width:28px;padding:2px 5px}
+.audition-sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.audition-sides button{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:4px;text-align:left;align-items:center;min-width:0;padding:8px}
+.audition-sides span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audition-sides small{grid-column:2;color:var(--muted,#abb7c4)}.audition-position{display:block;margin-top:14px}
+.audition-position output{float:right;font-variant-numeric:tabular-nums}.audition-position input{width:100%;appearance:auto;margin-top:6px;height:22px;padding:0}
+.audition-cue input{width:76px}.studio-path{display:block;overflow-wrap:anywhere;user-select:all}
+.studio-task-status{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.studio-task-status progress{max-width:110px}
+@container library (max-width:620px) {
+  #library .song:has(.studio-song-check){grid-template-columns:15px auto minmax(0,1fr)!important}
+  #library .song:has(.studio-song-check) .actions{grid-column:3;justify-content:flex-start}
+}
