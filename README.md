@@ -1,5 +1,31 @@
 # Sioni Song Studio 0.1.20
 
+Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
+
+[Windows-Installer und Versionshinweise](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
+## Vom ersten Motiv bis zum Export
+
+- **Komponieren.** ACE-Step erzeugt Songs mit Gesang. Für Instrumentalstücke und Samples steht Stable Audio 3 bereit. Gib deinen eigenen Text ein, verwende eine Songanalyse als Vorlage oder stelle die Länge passend zu deinem Video ein.
+- **Anhören und ordnen.** Höre deine Aufnahmen im Player, lies den Songtext mit und finde Titel über Suche, Favoriten, Playlists oder farbige Musikkategorien wieder.
+- **Weiterbearbeiten.** Öffne einen Song über **Produktion**, erstelle einen Remix oder trenne die Aufnahme in Spuren. Im Mixer regelst du Lautstärke, Panorama und Effekte. Fertige Aufnahmen kannst du unter anderem als MP3, FLAC oder OGG exportieren.
+
+## Ein Blick ins Studio
+
+**Musikgenerator und Bibliothek.** Links stellst du die Musik ein, in der Mitte wählst du einen Song. Rechts findest du das Cover und die Details der ausgewählten Aufnahme.
+
+![Musikgenerator mit Stable Audio 3, Bibliothek mit farbigen Kategorien und Songdetails](docs/screenshots/musikgenerator.webp)
+
+**Stem-Mixer.** Hier ist eine Originalaufnahme geöffnet. Wellenform und Transport stehen oben, die Regler für Original und Master direkt darunter.
+
+![Stem-Mixer mit Stereowellenform, Originalkanal, Master und Pegelanzeigen](docs/screenshots/stem-mixer.webp)
+
+**Durchsuchbares Handbuch.** Die Kapitel links führen unter anderem zu Songlänge, Modellwahl und eigenen Stimmen. Rechts liest du den gewählten Abschnitt.
+
+![Sioni-Handbuch mit Kapitelauswahl, Suche und geöffnetem Abschnitt zur Songerstellung](docs/screenshots/handbuch.webp)
+
+Die Screenshots zeigen die Programmoberfläche von Version 0.1.20 mit Demo-Aufnahmen.
+
 ## Windows-Download und Quellstand
 
 Die Setup-EXE für Windows x64 steht auf der GitHub-Seite unter **Releases**. Die Version 0.1.20 baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
