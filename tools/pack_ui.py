@@ -35,7 +35,7 @@ def relocated_pointers(data, op, image_base, sec):
 def set_version(data, sec, op, image_base):
     # The Rust formatting bytecode prefixes each literal with its byte length.
     old = b"\xc0\x24 version=0.1.8 build=local platform=\xc0\x06 arch=\xc0\x0c elapsed_ms=\xc0\x01\n\0"
-    new = old.replace(b"\xc0\x24 version=0.1.8", b"\xc0\x25 version=0.1.19")
+    new = old.replace(b"\xc0\x24 version=0.1.8", b"\xc0\x25 version=0.1.20")
     assert data.count(old + b"\0\0") == 1
     at = data.index(old)
     data[at:at + len(new)] = new
@@ -45,7 +45,7 @@ def set_version(data, sec, op, image_base):
     size_instruction = 0x276661
     assert data[at:at + 8] == b"0.1.8\0\0\0"
     assert data[size_instruction:size_instruction + 8] == bytes.fromhex("c744242005000000")
-    data[at:at + 8] = b"0.1.19\0\0"
+    data[at:at + 8] = b"0.1.20\0\0"
     struct.pack_into("<I", data, size_instruction + 4, 6)
 
     # Native bootstrap metadata also holds a static Rust string slice.
@@ -53,7 +53,7 @@ def set_version(data, sec, op, image_base):
     at = data.index(b"title_modelversion0.1.8") + len(b"title_modelversion")
     descriptor = 0x13dac38
     assert struct.unpack_from("<QQ", data, descriptor) == (0x1413dba2e, 5)
-    data[at:at + 6] = b"0.1.19"
+    data[at:at + 6] = b"0.1.20"
     struct.pack_into("<Q", data, descriptor + 8, 6)
     update_app_resources(data, sec, op, image_base)
 
@@ -91,7 +91,7 @@ def pack(root):
         struct.pack_into("<QQ", data, key + 16, image_base + va_start + len(payload), len(content))
         payload.extend(content)
         changed.append(name)
-    assert set(changed) == {"/assets/lyric-align.worker-B36UrGBb.js","/index.html","/assets/main-aAWkFJBA.js","/assets/main-D7lcepap.js","/assets/main-0qzrkqjk.css","/assets/StudioHelp-mIP-TTBF.js","/help.html","/assets/help-ChbZNBzD.js"}
+    assert set(changed) == {"/assets/lyric-align.worker-B36UrGBb.js","/index.html","/assets/main-aAWkFJBA.js","/assets/main-D7lcepap.js","/assets/main-0qzrkqjk.css","/assets/StudioHelp-mIP-TTBF.js","/help.html","/assets/help-ChbZNBzD.js","/assets/StudioHelp-CwSWAUYF.css"}
     start=data.index(b"SELECT *, (SELECT COUNT(*) FROM songs older")
     end=data.index(b" LIMIT -1 ",start)+len(b" LIMIT -1 ")
     query=(SOURCE/"native/library_query.sql").read_bytes().strip()

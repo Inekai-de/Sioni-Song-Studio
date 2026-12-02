@@ -1,0 +1,16 @@
+:root {
+  --sioni-bg: #222529;
+  --sioni-panel: #272b30;
+  --sioni-sidebar: #1b1e22;
+  --sioni-input: #1c2024;
+  --sioni-hover: #313842;
+  --sioni-line: #3b424c;
+  --sioni-line-strong: #586574;
+  --sioni-text: #eef0f3;
+  --sioni-muted: #aab1ba;
+  --sioni-blue: #3689e1;
+  --sioni-button: #0e5fae;
+  --sioni-button-hover: #176fbd;
+  --sioni-selected: #263c50;
+  --sioni-focus: #78b9fa;
+}

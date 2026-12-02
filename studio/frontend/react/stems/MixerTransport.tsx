@@ -116,11 +116,13 @@ export function MixerTransportPanel({ project, source, mix, transport, change, c
     <div className="mixer-transport-actions">
       <div className="mixer-playback">
         <button type="button" className="mixer-play" aria-label={t(position.playing ? "stem_stop" : "stem_play")} title={t(position.playing ? "stem_stop" : "stem_play")}
-          disabled={!transport.ready} onClick={() => transport.play(!position.playing)}>{position.playing ? "Ⅱ" : "▶"}</button>
+          disabled={!transport.ready} onClick={() => transport.play(!position.playing)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{position.playing ? <path d="M6 4h4v16H6zm8 0h4v16h-4z"/> : <path d="M7 4v16l13-8z"/>}</svg>
+        </button>
         <button type="button" aria-label={t("stem_transport_stop")} title={t("stem_transport_stop")} disabled={!transport.ready}
-          onClick={() => { transport.play(false); transport.seek(mix.first); }}>■</button>
+          onClick={() => { transport.play(false); transport.seek(mix.first); }}><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
         <button type="button" aria-label={t("stem_loop")} title={t("stem_loop")} aria-pressed={mix.looping}
-          onClick={() => change({ looping: !mix.looping })}>↻</button>
+          onClick={() => change({ looping: !mix.looping })}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></button>
         <span className="mixer-time">{timecode(position.frame / rate)} / {timecode(duration)}</span>
       </div>
       <details className="mixer-region"><summary>{t("stem_transport_range")}</summary>

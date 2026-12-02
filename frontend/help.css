@@ -1,0 +1,37 @@
+html:has(.guide-standalone),body:has(.guide-standalone) { margin: 0; padding: 0; overflow: hidden; background: var(--sioni-bg); color-scheme: dark; }
+dialog.guide-dialog { background: var(--sioni-bg); border: 1px solid var(--sioni-line); border-radius: 7px; width: min(1280px,96vw); height: min(810px,94dvh); max-width: 98vw; max-height: 96dvh; margin: auto; padding: 0; }
+.studio-guide,.studio-guide * { box-sizing: border-box; }
+.studio-guide { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--sioni-bg); color: var(--sioni-text); color-scheme: dark; font: 14px/1.5 'Segoe UI',system-ui,sans-serif; text-align: start; scrollbar-color: var(--sioni-line-strong) var(--sioni-bg); }
+.studio-guide.guide-standalone { height: 100dvh; }
+.guide-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 14px clamp(14px,2vw,26px); background: var(--sioni-panel); border-bottom: 1px solid var(--sioni-line); }
+.guide-brand,.guide-tools { display: flex; gap: 10px; align-items: center; }
+.guide-brand > svg,.guide-result { color: var(--sioni-focus); }
+.guide-brand span { font-size: 12px; color: var(--sioni-muted); }
+.guide-brand h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+.studio-guide :is(button,input,select) { font: inherit; color: inherit; }
+.guide-tools :is(button,select) { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; border: 1px solid var(--sioni-line); background: var(--sioni-input); border-radius: 5px; padding: 5px 9px; cursor: pointer; }
+.guide-tools :is(button,select):hover { background: var(--sioni-hover); }
+.guide-layout { display: grid; grid-template-columns: clamp(210px,22%,275px) minmax(0,1fr); flex: 1; min-height: 0; }
+.guide-index,.guide-reading { min-height: 0; min-width: 0; overflow: auto; scrollbar-width: thin; }
+.guide-index { padding: 16px 12px; background: var(--sioni-sidebar); border-inline-end: 1px solid var(--sioni-line); }
+.guide-search { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid var(--sioni-line); background: var(--sioni-input); border-radius: 5px; }
+.guide-search svg { flex: none; color: var(--sioni-muted); }
+.guide-search input { background: transparent; padding: 0; border: 0; min-width: 0; width: 100%; outline: none; }
+.guide-search:focus-within,.studio-guide :is(button,select):focus-visible { outline: 2px solid var(--sioni-focus); outline-offset: 2px; }
+.guide-index nav { display: grid; gap: 3px; margin-top: 14px; }
+.guide-index nav button { width: 100%; padding: 8px 11px; border: 0; border-radius: 4px; background: transparent; color: var(--sioni-muted); cursor: pointer; text-align: start; }
+.guide-index nav button:hover { color: var(--sioni-text); background: var(--sioni-hover); }
+.guide-index nav button[aria-current]:not([aria-current=false]) { box-shadow: inset 3px 0 var(--sioni-blue); background: var(--sioni-selected); color: var(--sioni-text); }
+.guide-reading { padding: 22px clamp(18px,3vw,48px) 36px; }
+.guide-reading section { max-width: 80ch; }
+.guide-reading section + section { margin-top: 28px; }
+.guide-reading h2 { font-size: clamp(20px,2vw,25px); line-height: 1.3; margin: 0 0 18px; }
+.guide-reading h3 { color: var(--sioni-text); font-size: 15px; line-height: 1.4; margin: 20px 0 4px; }
+.guide-reading p { margin: 0; color: #d7dce2; line-height: 1.6; }
+.guide-result { margin: 0 0 12px; font-size: 13px; }
+@media (max-width: 680px) { .guide-layout { grid-template-columns: 180px minmax(0,1fr); } .guide-index { padding: 10px 7px; } .guide-reading { padding: 15px; } }
+@media (max-width: 520px) {
+  .guide-layout { display: flex; flex-direction: column; } .guide-index { overflow: visible; border: 0; border-bottom: 1px solid var(--sioni-line); }
+  .guide-index nav { display: flex; gap: 4px; overflow-x: auto; margin-top: 6px; } .guide-index nav button { flex: none; width: auto; white-space: nowrap; }
+  .guide-reading { flex: 1; } .guide-brand span { display: none; } .guide-tools { gap: 5px; } .guide-header { padding: 9px; }
+}

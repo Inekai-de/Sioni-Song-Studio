@@ -4,7 +4,7 @@ from installer_blocks import *
 from extra_files import add_entries,append_payload
 from paths import ROOT as root, SOURCE
 old=root/'current/Sioni-Song-Studio-0.1.8-Setup-Windows-x64.exe'
-out=root/'modified/Sioni-Song-Studio-0.1.19-Setup-Windows-x64.exe'
+out=root/'modified/Sioni-Song-Studio-0.1.20-Setup-Windows-x64.exe'
 def digestfile(path):
  with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def e8encode(source):
@@ -24,8 +24,8 @@ def metadata_version(stub):
  assert struct.unpack_from('<II',stub,opt+112+8*4)==(0,0),'signed base installer'
  version=stub.find(bytes.fromhex('bd04effe'))
  assert struct.unpack_from('<4I',stub,version+8)==(1,8<<16,1,8<<16)
- for p in (version+12,version+20):struct.pack_into('<I',stub,p,19<<16)
- oldver='0.1.8.0 '.encode('utf-16le');newver='0.1.19.0'.encode('utf-16le')
+ for p in (version+12,version+20):struct.pack_into('<I',stub,p,20<<16)
+ oldver='0.1.8.0 '.encode('utf-16le');newver='0.1.20.0'.encode('utf-16le')
  assert stub.count(oldver)==2 and len(oldver)==len(newver)
  stub=stub.replace(oldver,newver)
  struct.pack_into('<I',stub,opt+64,0)
@@ -34,7 +34,7 @@ def copyspan(src,dest,start,end):
  for p in range(start,end,4*1024**2): dest.write(src[p:min(p+4*1024**2,end)])
 def update_setup_version(header):
  oldversion='0.1.8'.encode('utf-16le')
- newversion='0.1.19'.encode('utf-16le')
+ newversion='0.1.20'.encode('utf-16le')
  assert header.count(oldversion)==4
  def field(text):
   raw=text.encode('utf-16le')
@@ -42,7 +42,7 @@ def update_setup_version(header):
  for text,count in [('Sioni Song Studio 0.1.8 Beta',2),('0.1.8',1)]:
   original=field(text)
   assert header.count(original)==count
-  header=header.replace(original,field(text.replace('0.1.8','0.1.19')))
+  header=header.replace(original,field(text.replace('0.1.8','0.1.20')))
  marker=b'Inno Setup Messages (6.5.0) (u)'
  assert header.count(marker)==1
  at=header.index(marker)
@@ -65,7 +65,7 @@ def package():
   setup=update_setup_version(setup)
   release_notes=(SOURCE/'README.md').read_bytes().split(b'## Quellstand und Build',1)[0]
   readme=(root/'current/README.md').read_bytes()
-  replacement={hashlib.sha256(readme).digest():release_notes + b'\n' + readme.replace(b'0.1.8',b'0.1.19'),hashlib.sha256((root/'current/Sioni Song Studio.exe').read_bytes()).digest():(root/'modified/Sioni Song Studio.exe').read_bytes()}
+  replacement={hashlib.sha256(readme).digest():release_notes + b'\n' + readme.replace(b'0.1.8',b'0.1.20'),hashlib.sha256((root/'current/Sioni Song Studio.exe').read_bytes()).digest():(root/'modified/Sioni Song Studio.exe').read_bytes()}
   original_manifest=(root/'current/ace-original-manifest.json').read_bytes()
   manifest=json.loads(original_manifest);engine_file=SOURCE/'studio/src-tauri/resources/engine/ace-server.exe';new_server=engine_file.read_bytes()
   original_server=bytes.fromhex(manifest['files']['ace-server.exe']);assert original_server.hex()=='c2bd9e82018d0ef4c5d2c497249d4a005f993ddc60c2fc0e4e50788c4a14d76d'
@@ -85,7 +85,7 @@ def package():
      compressed=bytes([prop])+lzma.compress(payload,format=lzma.FORMAT_RAW,filters=filters)
      dest.write(b'zlb\x1a'+compressed);delta+=len(compressed)-rec[5]
      old_end=last;rec[4]=len(raw);rec[5]=len(compressed);rec[6]=hashlib.sha256(raw).digest()
-     if rec[8:10]==[1,8<<16]:rec[9]=19<<16
+     if rec[8:10]==[1,8<<16]:rec[9]=20<<16
      seen+=1
    assert seen==len(replacement)
    copyspan(src,dest,old_end,h);append_payload(dest,base,fl,extras);t[6]=dest.tell();dest.write(src[h:h+117])

@@ -104,6 +104,7 @@ pub async fn dispatch(app:&AppHandle,state:&Arc<AppState>,v:&Value,dir:&Path,id:
                 Some("download")=>crate::commands::cancel_download(job),
                 Some("separation")=>{crate::stems::desktop::stem_cancel(s,app.clone(),job)?;},
                 Some("export")=>{crate::stems::desktop::stem_cancel_export(s,app.clone(),job)?;},
+                Some("stem_generation")=>crate::stems::desktop::stem_cancel_track_generation(s,Some(job)),
                 _=>return Err(message("Unbekannter Auftrag.")),
             } Ok(Value::Null)
         }

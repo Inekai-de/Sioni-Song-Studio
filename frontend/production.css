@@ -47,9 +47,34 @@
 
 .stable-creator{display:grid;gap:12px}.stable-creator textarea{min-height:8em;resize:vertical}.stable-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stable-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.stable-source{font-size:.9em}
 
-dialog.sioni-inline-panel {width:min(980px,94vw);max-width:94vw;max-height:90vh;padding:12px;background:#202428}
-.sioni-inline-panel iframe {display:block;width:100%;height:min(67vh,680px);border:0;background:#202428}
-.sioni-panel-title,.stable-download{display:flex;align-items:center;gap:9px}.sioni-panel-title{justify-content:space-between;margin-bottom:8px}.stable-download{flex-wrap:wrap;margin:8px 0}.stable-download progress{accent-color:#287ed2;max-width:155px}
+.stable-download{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}.stable-download progress{accent-color:#287ed2;max-width:155px}
+
+dialog.sioni-production:not(.sioni-cover-dialog) {
+  width: min(590px,calc(100vw - 24px)); max-width: 96vw; max-height: 92dvh; padding: 18px; overflow: auto;
+  background: var(--sioni-bg); color: var(--sioni-text); border: 1px solid var(--sioni-line); border-radius: 7px;
+}
+.sioni-production-heading,.sioni-panel-title h2 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 17px; line-height: 1.3; }
+.sioni-production-heading svg,.sioni-panel-title h2 svg,.sioni-production-menu button > svg:first-child { flex: none; color: var(--sioni-blue); }
+.sioni-source { display: flex; align-items: center; gap: 10px; margin: 12px 0; overflow-wrap: anywhere; }
+.sioni-source .sioni-artwork,.sioni-source > :first-child:not(strong) { width: 38px; height: 38px; flex: none; object-fit: cover; border-radius: 4px; }
+.sioni-production-menu { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 14px 0; }
+.sioni-production-menu button.sek { display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center; text-align: start; padding: 10px 12px; min-height: 45px; white-space: normal; background: var(--sioni-panel); border: 1px solid var(--sioni-line); }
+.sioni-production-menu button.sek:hover { background: var(--sioni-selected); border-color: var(--sioni-blue); }
+.sioni-production-menu button:last-child { grid-column: 1/-1; } .sioni-production-menu button > svg:last-child { width: 13px; color: var(--sioni-muted); }
+dialog.sioni-inline-panel[open] { display: flex; flex-direction: column; width: min(1040px,calc(100vw - 24px)); height: min(840px,calc(100dvh - 40px)); max-width: 98vw; max-height: 97dvh; padding: 0; gap: 0; overflow: hidden; border: 1px solid var(--sioni-line); border-radius: 7px; color: var(--sioni-text); background: var(--sioni-bg); }
+dialog.sioni-panel-mix[open] { width: min(1230px,calc(100vw - 24px)); }
+dialog.sioni-panel-queue[open] { width: min(680px,calc(100vw - 24px)); height: auto; }
+.sioni-panel-title { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--sioni-line); background: var(--sioni-panel); }
+.sioni-panel-title h2 { font-size: 16px; } .sioni-panel-title button { flex: none; }
+.sioni-inline-panel iframe { display: block; flex: 1 1 0; width: 100%; min-height: 0; border: 0; background: var(--sioni-bg); }
+.sioni-panel-status,.sioni-queue-body { margin: 0; padding: 14px 16px; }
+.sioni-queue-body { min-height: 0; overflow-y: auto; } .sioni-queue-body p { margin: 4px 0; }
+.sioni-queue-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 10px 2px; }
+.sioni-queue-row + .sioni-queue-row { border-top: 1px solid var(--sioni-line); } .sioni-queue-row > svg { color: var(--sioni-blue); }
+.sioni-queue-row > div { display: grid; gap: 4px; } .sioni-queue-row strong { overflow-wrap: anywhere; } .sioni-queue-row span { color: var(--sioni-muted); font-size: 12px; }
+.sioni-queue-row progress { width: 100%; height: 5px; accent-color: var(--sioni-blue); }
+@media (max-width: 520px) { .sioni-production-menu { grid-template-columns: minmax(0,1fr); } .sioni-panel-title { padding: 8px 10px; } dialog.sioni-inline-panel[open] { height: calc(100dvh - 12px); width: calc(100vw - 10px); } dialog.sioni-panel-queue[open] { height: auto; } }
+
 
 dialog.sioni-cover-dialog[open] {
   display:flex; flex-direction:column; box-sizing:border-box; width:min(34rem,calc(100vw - 24px));

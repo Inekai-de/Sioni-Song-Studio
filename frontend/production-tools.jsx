@@ -1,3 +1,4 @@
+import {productionIcon} from "./production-icon.jsx";
 import {inlineStudio,openTool} from "./inline-studio.jsx";
 import { join } from "./native-library.js";
 import { localCover } from "./record-art.jsx";
@@ -213,7 +214,7 @@ export function productionTools(React, Dialog, backend, Artwork) {
       [error, setError] = useState(""),
       [auto, setAuto] = useState(!!autoSince()),
       [installed, setInstalled] = useState(null);
-    const control = useRef(null),
+    const launcher = useRef(null), control = useRef(null),
       mounted = useRef(true);
     useEffect(() => {
       mounted.current = true;
@@ -293,7 +294,7 @@ export function productionTools(React, Dialog, backend, Artwork) {
           }
           if (mounted.current) setMsg(t[17] + " · " + count);
         } else {
-          openTool(action,["remix","mix","stems"].includes(action)?safeSong?.id:null,library.locale);
+          openTool(action,["remix","mix","stems"].includes(action)?safeSong?.id:null,library.locale,launcher.current);
           if (mounted.current) setOpen(false);
         }
       } catch (e) {
@@ -309,7 +310,7 @@ export function productionTools(React, Dialog, backend, Artwork) {
     const cover = mode === "art";
     return (
       <>
-        <button type="button" className="sek sioni-tool-entry" onClick={show}>
+        <button type="button" ref={launcher} className="sek sioni-tool-entry" onClick={show}>
           {cover && <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><path d="m4 18 5-6 3 3 4-6 5 5"/></svg>}
           {cover ? t[6] : t[0]}
         </button>
@@ -323,12 +324,10 @@ export function productionTools(React, Dialog, backend, Artwork) {
             busy={busy}
             className={"studio-action-dialog sioni-production" + (cover ? " sioni-cover-dialog" : "")}
           >
-            {cover && <h2>{t[6]}</h2>}
+            {cover ? <h2>{t[6]}</h2> : <h2 className="sioni-production-heading">{productionIcon(React,"production")}{t[0]}</h2>}
             <div className={cover ? "sioni-cover-body" : undefined}>
             {song && !cover && (
-              <p className="sioni-source">
-                <strong>{song.title || song.caption}</strong>
-              </p>
+              <div className="sioni-source"><Artwork song={song} custom={custom} library={library} preview/><strong>{song.title || song.caption}</strong></div>
             )}
             {cover ? (
               <>
@@ -386,42 +385,11 @@ export function productionTools(React, Dialog, backend, Artwork) {
                 </button>
               </>
             ) : (
-              <div className="sioni-tool-buttons">
-                <button
-                  className="sek"
-                  disabled={busy}
-                  onClick={() => run("remix")}
-                >
-                  {t[1]}
-                </button>
-                <button
-                  className="sek"
-                  disabled={busy}
-                  onClick={() => run("stems")}
-                >
-                  {t[2]}
-                </button>
-                <button
-                  className="sek"
-                  disabled={busy}
-                  onClick={() => run("mix")}
-                >
-                  {t[3]}
-                </button>
-                <button
-                  className="sek"
-                  disabled={busy}
-                  onClick={() => run("create")}
-                >
-                  {t[4]}
-                </button>
-                <button
-                  className="sek"
-                  disabled={busy}
-                  onClick={() => run("queue")}
-                >
-                  {t[5]}
-                </button>
+              <div className="sioni-production-menu">
+                {[["create",4],["remix",1],["stems",2],["mix",3],["queue",5]].map(([action,label]) =>
+                  <button type="button" className="sek" key={action} disabled={busy} onClick={() => run(action)}>
+                    {productionIcon(React,action)}<span>{t[label]}</span>{productionIcon(React,"chevron")}
+                  </button>)}
               </div>
             )}
             {msg && <div className="sioni-cover-status" role="status">

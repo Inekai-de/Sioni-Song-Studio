@@ -1,4 +1,4 @@
-"""Reproduce the 0.1.19 release from its verified base installer on Linux x64."""
+"""Reproduce the 0.1.20 release from its verified base installer on Linux x64."""
 import argparse
 import hashlib
 import lzma
@@ -74,10 +74,11 @@ def main() -> None:
         if not (engine/name).is_file(): parser.error(f"Required engine resource missing: {name}")
     with args.studio_module.open("rb") as native:
         if native.read(2)!=b"MZ": parser.error("Expected a compiled Windows production host")
-        panel = FRONTEND.parent/"studio/src-tauri/resources/panels/panel.js"
+        panels = FRONTEND.parent/"studio/src-tauri/resources/panels"
         with mmap.mmap(native.fileno(),0,access=mmap.ACCESS_READ) as module:
-            if module.find(panel.read_bytes()) < 0:
-                parser.error("The Windows module embeds an older generator. Rebuild it with the current production panel.")
+            for name in ("panel.js", "panel.css"):
+                if module.find((panels/name).read_bytes()) < 0:
+                    parser.error(f"The Windows module embeds an older {name}. Rebuild it with the current production panel.")
     root = ROOT
     root.mkdir(parents=True,exist_ok=True)
     (root / "modified").mkdir(exist_ok=True)

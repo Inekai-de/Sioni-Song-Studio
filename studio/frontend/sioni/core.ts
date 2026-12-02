@@ -1,3 +1,5 @@
+import {t} from "../i18n.js";
+
 const init = new URLSearchParams(location.hash.slice(1));
 export const panelMode = init.get("mode") || "queue";
 export const sourceId = init.get("song") || "";
@@ -22,9 +24,36 @@ export class Channel<T=unknown>{onmessage?:(v:T)=>void;constructor(fn?:(v:T)=>vo
 export const isTauri=()=>true;
 export const getCurrentWindow=()=>({label:"main",onCloseRequested:async()=>()=>{},setFocus:async()=>{}});
 export const getCurrentWebviewWindow=getCurrentWindow;
-export const confirm=async(message:string)=>window.confirm(message);
+// Native alert/confirm can be suppressed inside a cross-origin tool frame.
+// A modal in this document keeps focus, Escape and translated action labels intact.
+type DecisionOptions = {title?:string;okLabel?:string;cancelLabel?:string};
+function showDecision(text:string, options:DecisionOptions, cancellable:boolean):Promise<boolean>{
+  if(document.querySelector("dialog.panel-decision[open]"))return Promise.resolve(false);
+  const dialog=document.createElement("dialog");
+  dialog.className="panel-decision";
+  const description=document.createElement("p");
+  description.id="panel-decision-description";description.textContent=text;
+  dialog.setAttribute("aria-describedby",description.id);
+  if(options.title){
+    const title=document.createElement("h2");title.id="panel-decision-title";title.textContent=options.title;
+    dialog.append(title);dialog.setAttribute("aria-labelledby",title.id);
+  }else dialog.setAttribute("aria-label",text);
+  const form=document.createElement("form");form.method="dialog";
+  function action(label:string,value:string){
+    const button=document.createElement("button");button.value=value;button.textContent=label;form.append(button);
+  }
+  if(cancellable)action(options.cancelLabel||t("cancel"),"cancel");
+  action(options.okLabel||"OK","accept");
+  dialog.append(description,form);document.body.append(dialog);
+  return new Promise(resolve=>{
+    dialog.addEventListener("close",()=>{const accepted=dialog.returnValue==="accept";dialog.remove();resolve(accepted);},{once:true});
+    dialog.showModal();
+    form.querySelector("button")?.focus({preventScroll:true});
+  });
+}
+export const confirm=(text:string,options:DecisionOptions={})=>showDecision(text,options,true);
 export const ask=confirm;
-export const message=async(text:string)=>window.alert(text);
+export const message=async(text:string,options:DecisionOptions={})=>{await showDecision(text,options,false);};
 export async function openUrl(url:string){if(/^https:\/\//.test(url))signal("external",url);}
 export async function pollEvents(){
   let cursor=0;

@@ -1,10 +1,16 @@
-# Sioni Song Studio 0.1.19
+# Sioni Song Studio 0.1.20
 
 ## Windows-Download und Quellstand
 
-Die Setup-EXE für Windows x64 steht auf der GitHub-Seite unter **Releases**. Die Version 0.1.19 baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
+Die Setup-EXE für Windows x64 steht auf der GitHub-Seite unter **Releases**. Die Version 0.1.20 baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
 
-Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die fünf in der Anleitung genannten vorgebauten Module findest du auch in der installierten 0.1.19. [Dateipfade und Prüfsummen](vorgebaut/README.md).
+Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die fünf in der Anleitung genannten vorgebauten Module findest du auch in der installierten 0.1.20. [Dateipfade und Prüfsummen](vorgebaut/README.md).
+
+## Neu in 0.1.20
+
+Unter **Produktion** öffnest du den erweiterten Generator, Remix, Spurtrennung, Mixer und Produktionsaufträge. Die Beschriftung zur Maximallänge steht neben ihrem Schalter. Länge, BPM und Versionen lassen sich mit der Maus und den Pfeiltasten einstellen. Im Mixer stehen Originalspur und Master nebeneinander. In schmalen Fenstern folgen sie untereinander.
+
+Das Handbuch verwendet Sioni-Blau für das ausgewählte Kapitel, die Suche und den Tastaturfokus. Beim Lesen bleibt die Kopfzeile erreichbar.
 
 ## Neu in 0.1.19
 
@@ -79,8 +85,8 @@ Der archivierte Stand 0.1.11 liefert die Sioni-Oberfläche und die lokalen Erwei
 
 1. Unter **studio** die Desktop-Oberfläche mit den Versionen aus **package-lock.json** bauen. Dafür im Verzeichnis `studio` zuerst `npm ci` und dann `npm run build` ausführen.
 2. Die geprüften Laufzeitpakete mit `python3 tools/prepare_production.py /pfad/zum/cache` bereitstellen. Für den Stable-Audio-Adapter `python3 tools/stable_windows.py /pfad/zum/cache --compiler /pfad/zu/x86_64-w64-mingw32-clang++` ausführen. In einer Visual-Studio-x64-Umgebung funktioniert auch `--compiler cl`.
-3. Der für dieses Setup gebaute Studiokern liegt im Quellpaket unter **vorgebaut/SioniStudioCore.dll**. Für Änderungen an den Werkzeugansichten esbuild 0.25.12 bereitstellen und im Unterordner `studio` den Befehl `node scripts/build-sioni-panels.mjs` ausführen. Die Umgebungsvariable `ESBUILD_MODULE` kann auf die lokale esbuild-Installation zeigen. Das native Modul anschließend im Projektstamm mit `cargo build --manifest-path studio/src-tauri/Cargo.toml --release --locked --features tauri/custom-protocol --lib` bauen. Auf Linux funktioniert Cross-Kompilierung mit LLVM-MinGW und dem Rust-Ziel `x86_64-pc-windows-gnu`.
-4. Für den lokalen Windows-Titelgenerator den im Feld `engine` von `studio/models/title-model.json` angegebenen, SHA-256-geprüften llama.cpp-Quellstand verwenden. Mit CMake `studio/scripts/desktop/title-runtime` konfigurieren, `LLAMA_SOURCE` auf diesen Quellbaum setzen und das Ziel `SioniSongTitle` in Release-Konfiguration für x64 bauen. Die DLL wird als `studio/src-tauri/resources/engine/title/SioniSongTitle.dll` verpackt. Eine vorgebaute Kopie liegt unter `vorgebaut/SioniSongTitle.dll`.
+3. Den für dieses Setup gebauten Studiokern findest du als **SioniStudioCore.dll** im Windows-Programmordner. Für Änderungen an den Werkzeugansichten esbuild 0.25.12 bereitstellen und im Unterordner `studio` den Befehl `node scripts/build-sioni-panels.mjs` ausführen. Die Umgebungsvariable `ESBUILD_MODULE` kann auf die lokale esbuild-Installation zeigen. Das native Modul anschließend im Projektstamm mit `cargo build --manifest-path studio/src-tauri/Cargo.toml --release --locked --features tauri/custom-protocol --lib` bauen. Auf Linux funktioniert Cross-Kompilierung mit LLVM-MinGW und dem Rust-Ziel `x86_64-pc-windows-gnu`.
+4. Für den lokalen Windows-Titelgenerator den im Feld `engine` von `studio/models/title-model.json` angegebenen, SHA-256-geprüften llama.cpp-Quellstand verwenden. Mit CMake `studio/scripts/desktop/title-runtime` konfigurieren, `LLAMA_SOURCE` auf diesen Quellbaum setzen und das Ziel `SioniSongTitle` in Release-Konfiguration für x64 bauen. Die DLL wird als `studio/src-tauri/resources/engine/title/SioniSongTitle.dll` verpackt. Den Titelgenerator der veröffentlichten Version findest du im Windows-Programmordner unter `Produktion/engine/title/SioniSongTitle.dll`.
 5. Bei Änderungen am Hauptfrontend die Bundles mit `sh tools/bundle.sh` und esbuild 0.25.12 aktualisieren. Python 3.11 oder neuer und libbrotlienc/libbrotlidec werden zur Paketierung unter Linux x64 benötigt.
 
 ~~~sh
