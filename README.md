@@ -2,7 +2,7 @@
 
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows-Installer und Versionshinweise](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+[Windows-Installer 0.1.20 direkt herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.20/Sioni-Song-Studio-0.1.20-Setup-Windows-x64.exe) · [Alle Versionen und Versionshinweise](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
 
 ## Vom ersten Motiv bis zum Export
 
