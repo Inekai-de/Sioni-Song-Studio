@@ -71,7 +71,7 @@ it("recovers a failed Mix render while keeping the window controls and Creator d
   fireEvent.click(navigation.getByRole("button", { name: t("workspace_mix") }));
 
   const failure = await screen.findByRole("alert");
-  const titlebar = screen.getByRole("navigation", { name: "Music Generator" });
+  const titlebar = screen.getByRole("navigation", { name: "Sioni Song Studio" });
   fireEvent.click(within(titlebar).getByRole("button", { name: t("desktop_minimize") }));
   fireEvent.click(within(titlebar).getByRole("button", { name: t("desktop_maximize") }));
   expect(mocks.minimize).toHaveBeenCalledOnce();
@@ -101,7 +101,7 @@ it("keeps the Creator and workspace navigation usable when a library search fail
   fireEvent.change(screen.getByRole("searchbox", { name: t("search") }), { target: { value: "broken" } });
 
   const failure = await screen.findByRole("alert");
-  expect(screen.getByRole("navigation", { name: "Music Generator" })).toBeTruthy();
+  expect(screen.getByRole("navigation", { name: "Sioni Song Studio" })).toBeTruthy();
   expect(screen.getByRole("button", { name: t("workspace_remix") })).toBeTruthy();
   const prompt = screen.getByRole<HTMLTextAreaElement>("textbox", { name: t("prompt") });
   fireEvent.change(prompt, { target: { value: "Keep writing" } });
@@ -132,7 +132,7 @@ it("recovers from a settings render failure without leaving the workspace blocke
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.getByRole<HTMLInputElement>("textbox", { name: t("title") }).disabled).toBe(false);
   expect(screen.getByRole("searchbox", { name: t("search") })).toBeTruthy();
-  const titlebar = within(screen.getByRole("navigation", { name: "Music Generator" }));
+  const titlebar = within(screen.getByRole("navigation", { name: "Sioni Song Studio" }));
   fireEvent.click(titlebar.getByRole("button", { name: t("desktop_minimize") }));
   expect(mocks.minimize).toHaveBeenCalledOnce();
   expect(mocks.invoke).toHaveBeenCalledWith("runtime_error", { area: "settings", error: "Settings render failed" });
@@ -157,7 +157,7 @@ it("reports a bootstrap failure as a startup error and keeps the window controls
   const failure = await screen.findByRole("alert");
   expect(failure.textContent).toContain("Bootstrap unavailable");
   expect(within(failure).getByRole("button", { name: t("retry") })).toBeTruthy();
-  expect(screen.getByRole("navigation", { name: "Music Generator" })).toBeTruthy();
+  expect(screen.getByRole("navigation", { name: "Sioni Song Studio" })).toBeTruthy();
   await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("startup_error", { attempt: 1, error: "Bootstrap unavailable" }));
   expect(mocks.invoke.mock.calls.some(([name]) => name === "runtime_error" || name === "startup_complete")).toBe(false);
 });
@@ -196,7 +196,7 @@ it("keeps the title bar and reports a route failure as a runtime error after sta
 
   const failure = await screen.findByRole("alert");
   expect(failure.textContent).toContain("Setup render failed");
-  expect(screen.getByRole("navigation", { name: "Music Generator" })).toBeTruthy();
+  expect(screen.getByRole("navigation", { name: "Sioni Song Studio" })).toBeTruthy();
   await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("runtime_error", { area: "workspace", error: "Setup render failed" }));
   expect(mocks.invoke).not.toHaveBeenCalledWith("startup_error", expect.anything());
 
@@ -797,7 +797,7 @@ it("changes the title bar design immediately and restores it independently of th
   expect(field.value).toBe("auto");
   fireEvent.change(field, { target: { value: "nightly" } });
   expect(titlebar.getAttribute("data-titlebar-design")).toBe("nightly");
-  expect(titlebar.textContent).toContain("Music Generator");
+  expect(titlebar.textContent).toContain("Sioni Song Studio");
   expect(titlebar.textContent).not.toContain("Daily");
   expect(document.documentElement.dataset.theme).toBe(theme);
   expect(localStorage.getItem("desktop_titlebar_design")).toBe("nightly");

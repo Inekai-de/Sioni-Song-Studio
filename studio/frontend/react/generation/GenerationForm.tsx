@@ -1,3 +1,5 @@
+import * as React from "react";
+import {applyLeadVoice,directionFields} from "../../musical-direction";
 import {estimateLength, preferredMode, rememberMode, modeLabels, clock, type LengthMode} from "../../song-length";
 import {referencePrompt} from "../../song-analysis";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -27,6 +29,8 @@ import { inferenceOptionKey, inferenceProblem, modelInferenceOptions, restoreMod
 import { analyzedYue2Style } from "../../style-tags";
 import "../../form-preferences-i18n";
 import "../../cpu-i18n";
+
+const DirectionFields = directionFields(React);
 
 export interface GenerationFormProps {
   selection: ModelSelection | null;
@@ -187,9 +191,9 @@ export function GenerationForm({ selection, reference, onSelectionChange, settin
     const v=analysis.values;
     source.current=v.analysis_source as Generation["analysis_source"];
     const refSeconds=Number(v.duration);
-    setReferenceTiming({reference_duration:!analysis.microphone && Number.isFinite(refSeconds) && refSeconds>0 ? refSeconds : undefined,reference_prompt:referencePrompt(v)});
+    setReferenceTiming({reference_duration:!analysis.microphone && Number.isFinite(refSeconds) && refSeconds>0 ? refSeconds : undefined,reference_prompt:referencePrompt(v,selection?.provider)});
     setValues(current=>{const parsed=analyzedValues(current,v,Boolean(analysis.microphone));
-      return {...parsed,prompt:referencePrompt(v)||current.prompt,duration:current.duration,lyrics:current.lyrics,
+      return {...parsed,prompt:referencePrompt(v,selection?.provider)||current.prompt,duration:current.duration,lyrics:current.lyrics,
         lyricsMode:v._sioni_basis==='signal'||current.lyrics.trim()?current.lyricsMode:parsed.lyricsMode,
         style:selection?.provider==='yue2'?analyzedYue2Style(current.style,v):parsed.style};});
   }, [abilities.analysis, analysis, ready, selection?.provider, setValues]);
@@ -263,7 +267,7 @@ export function GenerationForm({ selection, reference, onSelectionChange, settin
     if (stepsRange) request.inference_steps = inferenceSteps;
     if (cfgRange && cfgScale !== undefined) request.cfg_scale = cfgScale;
     Object.assign(request, modelInferenceOptions(selection, inferenceDraft));
-    try { const result = await admission.start(request, undefined, () => update({ inference_steps: 30 })); if (result) setQueued(result.ids.length); }
+    try { const result = await admission.start(applyLeadVoice(request), undefined, () => update({ inference_steps: 30 })); if (result) setQueued(result.ids.length); }
     catch (cause) { setError(cause); }
     finally { submitting.current = false; }
   }
@@ -295,6 +299,8 @@ export function GenerationForm({ selection, reference, onSelectionChange, settin
         label={t(styleLabel)} hint={t(styleHint)} descriptionId={autoPrompt ? "generation-prompt-hint" : undefined}
         value={values.style} onChange={style => update({ style })}
         onRoll={abilities.reference_audio ? undefined : () => update({ style: randomStyle(instrumental) })} />
+      {["ace-step","heartmula","yue2","minimax-music3","stable-audio-3"].includes(selection?.provider ?? "") && !sfx &&
+        <DirectionFields locale={language} style={values.style} onChange={style=>update({style})} vocal={abilities.lyrics && !instrumental}/>}
       {barOptions && bars !== undefined ? <>
         {lengthControl}
         <div className="clip-meter">

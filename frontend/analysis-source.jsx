@@ -1,3 +1,5 @@
+import {aceMeter} from "../studio/frontend/musical-meter.ts";
+import {applyLeadVoice} from "../studio/frontend/musical-direction.ts";
 const eventName = "sioni-analyze-recording";
 const messages = {
   de: [
@@ -65,7 +67,8 @@ export async function fileSource(backend, file) {
   } catch {}
   return { kind: "file", name: cleanName(file.name) };
 }
-export async function generateWithSource(backend, request) {
+export async function generateWithSource(backend, input) {
+  const request = applyLeadVoice(input);
   const source = request.analysis_source;
   const length=request.duration_mode && {mode:request.duration_mode,seconds:request.target_seconds};
   if (!source&&!length) return backend.generate(request);
@@ -219,9 +222,9 @@ export async function inspectFile(backend,file,native,source){
     known={caption:m.caption||p.prompt||song.caption,bpm:m.bpm||p.bpm,keyscale:m.keyscale||p.keyscale,timesignature:m.timesignature||p.timesignature,duration:m.duration,lyrics:song.lyrics||m.lyrics,vocal_language:m.vocal_language||p.vocal_language};}catch{}
   return inspectRecording(file,native,known);
 }
-export function analysisDraft(previous,report){
-  const v=report.values,source=report.source||null,duration=Number(v.duration),prompt=referencePrompt(v);
+export function analysisDraft(previous,report,provider){
+  const v=report.values,source=report.source||null,duration=Number(v.duration),prompt=referencePrompt(v,provider);
   return {...previous,prompt:prompt||previous.prompt,analysis_source:source,source,reference_prompt:prompt||null,
     reference_duration:!report.microphone&&Number.isFinite(duration)&&duration>0?duration:null,
-    ...(v.bpm?{bpm:v.bpm}:{}),...(v.timesignature?{timesignature:v.timesignature}:{}),...(v.keyscale?{keyscale:v.keyscale}:{})};
+    ...(v.bpm?{bpm:v.bpm}:{}),...(v.timesignature?{timesignature:aceMeter(v.timesignature)}:{}),...(v.keyscale?{keyscale:v.keyscale}:{})};
 }

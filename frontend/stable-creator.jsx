@@ -1,3 +1,5 @@
+import {directionFields,harmonyStyle,withoutLeadVoice,withoutHarmony} from "../studio/frontend/musical-direction.ts";
+import {useDraftStorage} from "./draft-storage.js";
 import {stableProfiles as profiles,stablePrefix as prefix,isStableOriginal,packageInstaller} from "./model-packages.jsx";
 import {retainModel} from "./model-library.jsx";
 import {analysisDraft,takeAnalysis} from "./analysis-source.jsx";
@@ -112,6 +114,7 @@ const labels = {
 const key = "sioni-stable-instrumental-v1";
 const defaults = {
   profile: profiles[0][0],
+  style: "",
   prompt: "",
   title: "",
   duration: 180,
@@ -136,9 +139,12 @@ function persist(draft) {
 }
 export function useInstrumentalDraft(values) {
   const next = restore();
-  next.prompt = String(values.prompt || values.caption || values.style || "");
-  if (values.style && next.prompt !== values.style)
-    next.prompt += (next.prompt ? "\n" : "") + values.style;
+  const style = withoutLeadVoice(values.style || "");
+  next.style = harmonyStyle(style);
+  const description = withoutHarmony(style);
+  next.prompt = String(values.prompt || values.caption || description || "");
+  if (description && next.prompt !== description)
+    next.prompt += (next.prompt ? "\n" : "") + description;
   next.title = String(values.title || "");
   next.duration = Math.max(5, Math.min(380, Number(values.duration) || 180));
   next.source = next.analysis_source = values.analysis_source || null;
@@ -152,6 +158,7 @@ export function useInstrumentalDraft(values) {
   persist(next);
 }
 export function stableTools(React, backend, Slider, Dialog) {
+  const DirectionFields=directionFields(React);
   const PackageDialog=packageInstaller(React,backend,Dialog);
   const { useEffect, useRef, useState } = React;
   const {useLength,LengthControl}=durationTools(React,Slider);
@@ -194,6 +201,7 @@ export function stableTools(React, backend, Slider, Dialog) {
       setDraft({
         profile: model,
         prompt: params.prompt || song.caption || "",
+        style: harmonyStyle(params.style),
         title: song.title || "",
         duration: Math.min(match[2], Math.max(5, params.duration || 180)),
         seed: params.seed >= 0 ? String(params.seed) : "",
@@ -224,13 +232,7 @@ export function stableTools(React, backend, Slider, Dialog) {
         return ()=>{live=false;};
       }
     },[model,status?.installed,status?.profile]);
-    useEffect(() => {
-      const timer = setTimeout(() => persist(draft), 250);
-      return () => {
-        clearTimeout(timer);
-        persist(draft);
-      };
-    }, [draft]);
+    useDraftStorage(React,key,draft);
     useEffect(() => {
       let live = true,
         checking = false;
@@ -284,6 +286,7 @@ export function stableTools(React, backend, Slider, Dialog) {
             ? {
                 title: draft.title.trim(),
                 prompt: draft.prompt.trim(),
+                style: draft.profile.startsWith("small-sfx") ? "" : harmonyStyle(draft.style),
                 ...length.request,
                 seed,
                 folder: folder && folder !== "none" ? folder : null,
@@ -376,6 +379,7 @@ export function stableTools(React, backend, Slider, Dialog) {
         {status?.title_model === false && !draft.title.trim() && <button className="sek stable-title-model" type="button" disabled={busy||blocked} onClick={()=>run("stable-title-model")}>
           {({de:"Optionales KI-Titelmodell laden",fr:"Charger le modèle de titres (facultatif)",es:"Cargar modelo de títulos (opcional)",it:"Carica modello titoli (facoltativo)",pt:"Carregar modelo de títulos (opcional)"})[locale]||"Download optional AI title model"} · 640 MB
         </button>}
+        {!draft.profile.startsWith("small-sfx") && <DirectionFields locale={locale} style={draft.style} onChange={style=>change({style})}/>}
         <LengthControl length={length} label={t[6]} onChange={value=>change({duration:value})}/>
         <div className="stable-numbers">
           <label className="field">

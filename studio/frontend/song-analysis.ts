@@ -1,3 +1,5 @@
+import {estimateKey} from "./tonal-analysis";
+import {aceMeter, meterText} from "./musical-meter";
 export type SongAnalysis = Record<string,unknown>;
 /** An onset-envelope autocorrelation for files without model-based analysis. O(duration), bounded to 90s. */
 export function acousticFacts(audio:AudioBuffer):SongAnalysis {
@@ -15,7 +17,8 @@ export function acousticFacts(audio:AudioBuffer):SongAnalysis {
   const sorted=energy.sort((a,b)=>a-b);const lo=sorted[Math.floor(count*.2)]||0,hi=sorted[Math.floor(count*.85)]||0;
   const dynamics=hi>0.001&&hi>lo*2.7?'marked changes in dynamics':hi>0.001?'an even dynamic profile':'';
   const traits=[bpm?`a regular pulse around ${bpm} BPM`:'',dynamics].filter(Boolean).join(' and ');
-  return {duration:audio.duration,...(bpm?{bpm}:{}),caption:traits?`Music with ${traits}.`:'',_sioni_basis:'signal'};
+  const keyscale=estimateKey(x,rate);
+  return {duration:audio.duration,...(keyscale?{keyscale}:{}),...(bpm?{bpm}:{}),caption:traits?`Music with ${traits}.`:'',_sioni_basis:'signal'};
 }
 export async function inspectRecording(file:File,native:()=>Promise<SongAnalysis>,known?:SongAnalysis):Promise<SongAnalysis>{
   let nativeError:unknown;
@@ -25,10 +28,17 @@ export async function inspectRecording(file:File,native:()=>Promise<SongAnalysis
     if(!facts.caption)facts.caption=file.name.replace(/\.[^.]+$/,'');return facts;
   }catch(e){if(known?.caption)return {...known,_sioni_basis:'library'};throw nativeError||e;}
 }
-export function referencePrompt(values:SongAnalysis){
-  const text=String(values.caption||values.prompt||'').trim();const extra:string[]=[];
-  const bpm=Number(values.bpm);if(bpm>0&&!/\bbpm\b/i.test(text))extra.push(`${Math.round(bpm)} BPM`);
-  const key=String(values.keyscale||'').trim();if(key&&!text.toLowerCase().includes(key.toLowerCase()))extra.push(key);
-  const time=String(values.timesignature||'').trim();if(time){const signature=time.includes('/')?time:time+'/4';if(!text.includes(signature))extra.push(signature);}
-  return [text,extra.join(', ')].filter(Boolean).join('\n');
+export function referencePrompt(values: SongAnalysis, provider?: string) {
+  const text = String(values.caption || values.prompt || "").trim();
+  const metadata: string[] = [];
+  // ACE sends these values through editable request fields. A duplicate in the caption
+  // would keep directing the model toward the old tempo or key after a slider change.
+  const structured = provider === "ace-step";
+  const bpm = Number(values.bpm);
+  if (!structured && Number.isFinite(bpm) && bpm > 0 && !/\bbpm\b/i.test(text)) metadata.push(`${Math.round(bpm)} BPM`);
+  const key = String(values.keyscale || "").trim();
+  if (!structured && key && !/^(?:unknown|auto|none|n\/a)$/i.test(key) && !text.toLowerCase().includes(key.toLowerCase())) metadata.push(key);
+  const meter = meterText(values.timesignature);
+  if (meter && !(structured && aceMeter(meter)) && !text.includes(meter)) metadata.push(meter);
+  return [metadata.join(", "), text].filter(Boolean).join("\n");
 }

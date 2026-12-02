@@ -38,7 +38,7 @@ export function KeyFields({ keyscale, onChange }: { keyscale: KeySelection; onCh
         {legacy && <option value={legacy}>{legacy}</option>}
       </select>
     </label>
-    <label className="field"><span className="lbl">{de ? "Harmonie" : "Harmony"}</span>
+    <label className="field"><span className="lbl">{de ? "Dur / Moll" : "Major / minor"}</span>
       <select name="key_harmony" value={harmony} required={Boolean(note)} onChange={event => {
         const next = event.currentTarget.value;
         onChange(next ? { note, harmony: next } : "");

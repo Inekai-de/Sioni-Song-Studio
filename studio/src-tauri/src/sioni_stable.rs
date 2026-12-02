@@ -46,6 +46,8 @@ struct Instrumental {
     profile: String,
     prompt: String,
     #[serde(default)]
+    style: String,
+    #[serde(default)]
     title: String,
     duration: f64,
     seed: i64,
@@ -77,7 +79,7 @@ pub fn accept(state: &AppState, app: &tauri::AppHandle, intent: &Value) -> Resul
         let draft: Instrumental = serde_json::from_value(intent.clone())?;
         let model = selection(&draft.profile)?;
         let caption = draft.prompt.trim().to_owned();
-        if caption.is_empty() || caption.len() > 16384 || draft.title.chars().count() > 250 {
+        if caption.is_empty() || caption.len() > 16384 || draft.style.len() > 512 || draft.title.chars().count() > 250 {
             return Err(message("Bitte eine gültige Musikbeschreibung eingeben."));
         }
         let max = if draft.profile.contains("medium") {
@@ -93,6 +95,7 @@ pub fn accept(state: &AppState, app: &tauri::AppHandle, intent: &Value) -> Resul
         let request = GenerateRequest {
             model_selection: Some(model),
             prompt: caption.clone(),
+            style: draft.style,
             caption,
             title: draft.title,
             title_language: intent["locale"].as_str().map(|s|s.chars().take(16).collect()),

@@ -74,10 +74,10 @@ async function mount() {
 async function attemptAll(form: HTMLFormElement) {
   fireEvent.submit(form);
   fireEvent.keyDown(document, { code: "KeyG", key: "g", altKey: true });
-  const row = within(screen.getByText("done song A").closest("article")!);
+  const row = within(screen.getByText("done song").closest("article")!);
   fireEvent.click(row.getByRole("button", { name: t("song_actions") }));
   fireEvent.click(screen.getByRole("menuitem", { name: t("more") }));
-  fireEvent.click(within(screen.getByText("error song A").closest("article")!).getByRole("button", { name: t("retry") }));
+  fireEvent.click(within(screen.getByText("error song").closest("article")!).getByRole("button", { name: t("retry") }));
   await act(async () => { await Promise.resolve(); });
 }
 async function menuAction(payload: string) {
@@ -194,7 +194,7 @@ it.each([false, true])("generates with the current model during a download and p
   await waitFor(() => expect(calls("generate")).toHaveLength(1));
   expect(calls("generate")[0][1]).toMatchObject({ request: { model_selection: standard } });
   if (restore) {
-    const row = within(screen.getByText("done song A").closest("article")!);
+    const row = within(screen.getByText("done song").closest("article")!);
     fireEvent.click(row.getByRole("button", { name: t("song_actions") }));
     fireEvent.click(screen.getByRole("menuitem", { name: t("reuse") }));
   }
@@ -204,7 +204,7 @@ it.each([false, true])("generates with the current model during a download and p
 });
 it("explains moving existing songs on the library settings page and discards cancelled folder edits", async () => {
   await mount();
-  expect(await screen.findByText("done song A")).toBeTruthy();
+  expect(await screen.findByText("done song")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: t("settings_title") }));
   fireEvent.click(await screen.findByRole("button", { name: t("settings_page_library") }));
   const songsPath = await screen.findByRole("textbox", { name: new RegExp(t("songs_dir")) });
@@ -213,7 +213,7 @@ it("explains moving existing songs on the library settings page and discards can
   fireEvent.change(songsPath, { target: { value: "/isolated/new-songs" } });
   fireEvent.click(screen.getByRole("button", { name: t("cancel") }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(await screen.findByText("done song A")).toBeTruthy();
+  expect(await screen.findByText("done song")).toBeTruthy();
   expect(calls("setup_models")).toHaveLength(0);
   expect(calls("save_settings")).toHaveLength(0);
   expect(settings.songs_dir).toBe("/songs");

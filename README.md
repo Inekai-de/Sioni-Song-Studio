@@ -1,8 +1,8 @@
-# Sioni Song Studio 0.1.20
+# Sioni Song Studio 0.1.21
 
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows-Installer 0.1.20 direkt herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.20/Sioni-Song-Studio-0.1.20-Setup-Windows-x64.exe) · [Alle Versionen und Versionshinweise](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+[Windows-Installer 0.1.21 direkt herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.21/Sioni-Song-Studio-0.1.21-Setup-Windows-x64.exe) · [Alle Versionen und Versionshinweise](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
 
 ## Vom ersten Motiv bis zum Export
 
@@ -28,9 +28,15 @@ Die Screenshots zeigen die Programmoberfläche von Version 0.1.20 mit Demo-Aufna
 
 ## Windows-Download und Quellstand
 
-Die Setup-EXE für Windows x64 steht auf der GitHub-Seite unter **Releases**. Die Version 0.1.20 baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
+Die Setup-EXE für Windows x64 steht auf der GitHub-Seite unter **Releases**. Die Version 0.1.21 baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
 
-Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die fünf in der Anleitung genannten vorgebauten Module findest du auch in der installierten 0.1.20. [Dateipfade und Prüfsummen](vorgebaut/README.md).
+Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die fünf in der Anleitung genannten vorgebauten Module findest du auch in der installierten 0.1.21. [Dateipfade und Prüfsummen](vorgebaut/README.md).
+
+## Neu in 0.1.21
+
+Im Generator kannst du die Gesangsstimme auf **Automatisch**, **Mann** oder **Frau** stellen. Bei einer eigenen Stimmaufnahme hat dein Profil Vorrang. Unter **Harmonie** stehen **Wie beschrieben**, **Ruhig und fließend** und **Spannung und Auflösung**. Die Auswahl gibt dem Musikmodell die Richtung vor. Eigene Lyrics bleiben beim Wechsel erhalten.
+
+Bei einer Analyse ohne verfügbares Analysemodell schätzt das Studio die Dur- oder Molltonart, wenn das Signal dafür ausreichend eindeutig ist. Ein 6/8-Takt wird korrekt übernommen. Bei ACE-Step bleiben übernommene Werte für Tempo und Tonart über die Regler änderbar. Der blaue Analysering wechselt nach erfolgreicher Übernahme für zwei Sekunden ins Grüne. Der Generator speichert zusammenhängende Eingaben als einen Entwurf.
 
 ## Neu in 0.1.20
 

@@ -28,7 +28,9 @@ it("opens the analysis dialog only from the file button beside the microphone", 
   fireEvent.click(dropzone);
   expect(mocks.dialogDirectory).not.toHaveBeenCalled();
   fireEvent.click(file);
-  await waitFor(() => expect(onAnalysis).toHaveBeenCalledWith({ caption: "A calm song", bpm: 90 }, false));
+  await waitFor(() => expect(onAnalysis).toHaveBeenCalledWith(
+    { caption: "A calm song", bpm: 90, analysis_source: { kind: "file", name: "idea.wav" } }, false,
+  ));
   expect(mocks.pickAndAnalyzeAudio).toHaveBeenCalledTimes(1);
   expect(mocks.analyze).not.toHaveBeenCalled();
   expect(mocks.remember).toHaveBeenCalledWith("audio_import", "/chosen");

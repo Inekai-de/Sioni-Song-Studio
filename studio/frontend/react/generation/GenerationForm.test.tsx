@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { modeKey } from "../../song-length";
 import { useState } from "react";
 import { I18nProvider } from "../i18n";
 import { Header } from "../Header";
@@ -15,7 +16,7 @@ import { catalogWithNativeProfiles, catalogWithAudioCraft, catalogWithDiffRhythm
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: ipc.invoke, convertFileSrc: (p: string) => p, Channel: class {} }));
-const selection = { provider: "acestep", synthesis: "sft.gguf", language: "lm.gguf" };
+const selection = { provider: "ace-step", synthesis: "sft.gguf", language: "lm.gguf" };
 const clipSelection = { provider: "mimetic-a0", synthesis: "mimetic-a0-model.fp16.safetensors", language: "" };
 const preferences = { duration: 90, bpm: 0, inference_steps: 30, lm_temperature: 1.2, variants: 2 };
 const policy: GenerationPolicy = { backend: "gpu", cpu_iteration_behavior: "ask", recommended_steps: 80, defaults: { ...preferences, inference_steps: 80 } };
@@ -27,6 +28,7 @@ let requests: Generation[];
 let currentPolicy: GenerationPolicy;
 beforeEach(() => {
   setLang("de"); requests = []; currentPolicy = policy;
+  localStorage.setItem(modeKey, "fixed"); // Fixture restores a saved manual duration of 90 seconds.
   ipc.invoke.mockImplementation(async (command: string, args: { request?: Generation }) => {
     if (command === "get_generation_form_preferences") return preferences;
     if (command === "generation_policy") return currentPolicy;
@@ -117,17 +119,17 @@ it("keeps conservative initial defaults and supported limits before backend valu
   expect(input("inference_steps").max).toBe("200");
   expect(screen.queryByText(I18N.de.len_long)).toBeNull();
 });
-it.each(["Grundton", "Harmonie"])("submits one ACE-Step key when %s is selected first", async first => {
+it.each(["Grundton", "Dur / Moll"])("submits one ACE-Step key when %s is selected first", async first => {
   mount();
   const user = userEvent.setup();
   await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: /GENERIEREN/ }).disabled).toBe(false));
   await user.click(screen.getByText("Erweitert"));
   const note = screen.getByRole<HTMLSelectElement>("combobox", { name: "Grundton" });
-  const harmony = screen.getByRole<HTMLSelectElement>("combobox", { name: "Harmonie" });
+  const harmony = screen.getByRole<HTMLSelectElement>("combobox", { name: "Dur / Moll" });
   expect([...note.options].map(option => option.text)).toContain("C# / Db");
   expect(note.options).toHaveLength(13);
   expect([...harmony.options].map(option => option.text)).toEqual(["Auto", "Dur", "Moll"]);
-  if (first === "Harmonie") {
+  if (first === "Dur / Moll") {
     await user.selectOptions(harmony, "minor");
     expect(harmony.value).toBe("minor");
     expect(note.required).toBe(true);

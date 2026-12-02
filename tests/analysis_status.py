@@ -10,9 +10,10 @@ ui = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ui)
 ui.init += """
 const oldInvoke = window.__TAURI_INTERNALS__.invoke;
+window.analysisInvocations = 0;
 window.__TAURI_INTERNALS__.invoke = (name, args) => {
   if (name === 'pick_audio_file') return Promise.resolve({name:window.testFilename, directory:'D:/Audio', data:[10,11,12]});
-  if (name === 'analyze') return new Promise((ok,fail) => {window.finishAnalysis=ok;window.failAnalysis=fail;});
+  if (name === 'analyze') return new Promise((ok,fail) => {window.analysisInvocations++;window.finishAnalysis=ok;window.failAnalysis=fail;});
   return oldInvoke(name,args);
 };
 """
@@ -49,17 +50,33 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     page.emulate_media(reduced_motion='reduce')
     assert ring_style()[0]=='none'
     page.emulate_media(reduced_motion='no-preference')
+    page.wait_for_function("window.analysisInvocations === 1")
     page.evaluate("window.finishAnalysis({caption:'Cinematic orchestral music',duration:580})")
     expect(notice.locator('strong')).to_have_text('Analyse übernommen')
+    expect(button).to_have_class(__import__('re').compile(r"\bok\b"))
+    def success_style():
+        return button.evaluate("e=>{const s=getComputedStyle(e,'::after');return [s.animationName,s.animationDuration,s.backgroundPositionX,s.opacity]}")
+    page.wait_for_function("getComputedStyle(document.querySelector('#dropzone'),'::after').backgroundPositionX==='0%'",timeout=1400)
+    assert success_style()==['analysis-complete','2s','0%','1'],success_style()
+    page.wait_for_function("getComputedStyle(document.querySelector('#dropzone'),'::after').opacity==='0'",timeout=2400)
+    expect(notice.locator('strong')).to_have_text('Analyse übernommen')
+    page.emulate_media(reduced_motion='reduce')
+    button.click();expect(notice.locator('strong')).to_have_text('Song wird analysiert')
+    page.wait_for_function("window.analysisInvocations === 2")
+    page.evaluate("window.finishAnalysis({caption:'Instrumental music'})")
+    expect(notice.locator('strong')).to_have_text('Analyse übernommen')
+    assert success_style()[0]=='analysis-complete-still'
     page.set_viewport_size(dict(width=1600,height=900))
     long_name='Theme - Crimson Tide - '+('Orchesteraufnahme'*9)+'.mp3'
     page.evaluate('name=>window.testFilename=name',long_name)
     button.click()
     expect(notice.locator('span')).to_have_text(long_name)
     assert notice.locator('span').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    page.wait_for_function("window.analysisInvocations === 3")
     page.evaluate("window.failAnalysis(Error('Audio konnte nicht gelesen werden'))")
     expect(notice).to_have_attribute('data-state','err')
     expect(notice.locator('span')).to_contain_text('Audio konnte nicht gelesen werden')
+    assert success_style()[0] not in ('analysis-complete','analysis-complete-still')
     assert not ui.errors,ui.errors
     ctx.close()
 print('Checked toolbar by keyboard, mouse, analysis success and error, long filenames, reduced motion and four window sizes.')

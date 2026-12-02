@@ -68,6 +68,15 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as temp:
    form.get_by_label('Musikbeschreibung').fill('Ruhige harmonische Meditationsmusik')
    expect(plan).to_have_text('Geplant · 4:25')
   else:expect(form.locator('.sioni-analysis-source')).to_contain_text('Black Knight')
+  if engine=='ace-step':
+   form.get_by_role('button',name='Individuell',exact=True).click()
+   form.get_by_role('switch').uncheck()
+   tempo=form.locator('input[name=bpm]');tempo.focus();tempo.press('End')
+   expect(tempo).to_have_value('200')
+   form.locator('#genBtn').click();page.wait_for_function("generations.length>0")
+   job=page.evaluate('generations.at(-1)')
+   assert job['bpm']==200 and job['keyscale']=='D minor' and '88 BPM' not in job['prompt'],job
+
  assert page.evaluate('analysisCalls')==5 and not ui.errors,ui.errors
  # Restore a 0.1.18 draft exactly as it could exist on an installed desktop.
  page.evaluate("""() => {

@@ -1,3 +1,4 @@
+import {meterText} from "./musical-meter";
 /** Plan a musical duration using only information available before the render. */
 export type LengthMode = 'auto' | 'fixed';
 export type LengthInput = { prompt?: string; caption?: string; style?: string; lyrics?: string; instrumental?: boolean; reference_duration?:number; reference_prompt?:string; bpm?: number; timesignature?: string };
@@ -39,7 +40,7 @@ export function estimateLength(input: LengthInput, profile: string, min: number,
   const defaultTempo = /ambient|ruhig|calm|ballad|medita/.test(text) ? 76 : 106;
   const bpm = Number.isFinite(tempo) && tempo >= 30 && tempo <= 300 ? tempo : defaultTempo;
   const writtenMeter = text.match(/\b\d{1,2}\s*\/\s*[48]\b/)?.[0];
-  const signature = String((stable ? writtenMeter || input.timesignature : input.timesignature || writtenMeter) || '4/4');
+  const signature = meterText(stable ? writtenMeter || input.timesignature : input.timesignature || writtenMeter) || '4/4';
   const [numerator, denominator] = signature.split('/').map(Number);
   const beats = numerator > 0 && numerator <= 12 ? numerator : 4;
   const beatsPerBar = denominator === 8 && beats >= 6 && beats % 3 === 0 ? beats / 3 : beats;

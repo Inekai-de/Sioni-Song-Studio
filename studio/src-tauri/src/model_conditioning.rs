@@ -18,6 +18,7 @@ pub(crate) fn caption(request: &GenerateRequest, provider: &str) -> String {
         ("", text) | (text, "") => text.into(),
         (prompt, style) => match provider {
             "ace-step" | "heartmula" | "yue2" => format!("{style}, {prompt}"),
+            "stable-audio-3" => format!("{style}. {prompt}"),
             "minimax-music3" if prompt.starts_with("Global Metadata:") => {
                 let (metadata, rest) = prompt.split_once('\n').unwrap_or((prompt, ""));
                 let metadata = metadata.trim_end();

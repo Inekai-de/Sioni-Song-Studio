@@ -1,3 +1,5 @@
+import {directionFields} from "../studio/frontend/musical-direction.ts";
+import {useDraftStorage} from "./draft-storage.js";
 import {foregroundTimes,prepareLyrics} from "./lyric-preparation.js";
 import {timedLyrics,stampControl} from "./timed-lyrics.jsx";
 export {parseLyricText,alignMarkedLines} from "./lyric-timeline.js";
@@ -450,5 +452,5 @@ export function create(React, Dialog, backend, Slider) {
   }
   const prefs=playbackPreferences(React);
   const TimedLyrics=timedLyrics(React,work.useManual,prefs.lyricsFollow);
-  return {PlayerArtwork,PlayerGenre,TimedLyrics,StampControl:stampControl(React),...prefs,...modelLibraryTools(React,backend,Dialog),...libraryDisplay(React),...transportButtons(React), ...durationTools(React,Slider), ...stableTools(React,backend,Slider,Dialog), ...analysisTools(React,backend), ...production, ...autoplayTools(React), ...art, ...voiceTools(React,Dialog,backend), useLibrary, Badge, Toolbar, CategoryManage, Search, Manager, Feedback, Bar, Check, More, Panel, words:productionWords, ...generators, ...work };
+  return {DirectionFields:directionFields(React),useDraftStorage:(key,draft)=>useDraftStorage(React,key,draft),PlayerArtwork,PlayerGenre,TimedLyrics,StampControl:stampControl(React),...prefs,...modelLibraryTools(React,backend,Dialog),...libraryDisplay(React),...transportButtons(React), ...durationTools(React,Slider), ...stableTools(React,backend,Slider,Dialog), ...analysisTools(React,backend), ...production, ...autoplayTools(React), ...art, ...voiceTools(React,Dialog,backend), useLibrary, Badge, Toolbar, CategoryManage, Search, Manager, Feedback, Bar, Check, More, Panel, words:productionWords, ...generators, ...work };
 }

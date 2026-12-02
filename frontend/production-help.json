@@ -6,6 +6,13 @@
   ],
   "entries": [
     {
+      "title": ["Gesangsstimme und Harmonie", "Lead voice and harmony"],
+      "body": [
+        "Wähle für den Leadgesang Automatisch, Mann oder Frau. Eine ausgewählte eigene Aufnahme hat Vorrang. Die Vorgabe steuert die Modellbeschreibung. Ob eine Stimme im fertigen Song genau so klingt, hängt auch vom Modell und vom Seed ab. Unter Harmonie lässt Wie beschrieben die Gestaltung offen. Ruhig und fließend verbindet Akkorde über gemeinsame Töne und ein wiederkehrendes Motiv. Spannung und Auflösung betont den Schluss musikalischer Phrasen. Für einen direkten Vergleich behältst du Prompt, Modell, Länge und Seed bei und änderst nur die Harmonie.",
+        "Select Automatic, Male or Female for the lead vocal. A selected personal voice takes precedence. The setting steers the model through its description. How closely a take follows that direction also depends on the model and seed. Follow description leaves harmony open. Smooth and flowing connects chords through shared notes and a recurring motif. Tension and release brings musical phrases to a resolution. To compare takes, keep the prompt, model, length and seed fixed and change only the harmony setting."
+      ]
+    },
+    {
       "title": [
         "Automatische Länge oder feste Videolänge",
         "Automatic duration or fixed video length"

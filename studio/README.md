@@ -6,7 +6,9 @@ Lokale Musikgenerierung als rahmenlose **Tauri-Desktop-App** für macOS, Windows
 
 ## Projektstatus
 
-**Quellstand 0.3.0** · Stable **fairydust**, veröffentlicht am 29. November 2026.
+**Quellstand 0.1.21** im Sioni-Fork. Die [Sioni-Projektseite](../README.md) enthält den Windows-Installer und die Änderungen für diesen Stand.
+
+Die folgende Dokumentation und die Downloadlinks beschreiben das Ausgangsprojekt Music Generator. Dessen Stable-Version **0.3.0 fairydust** erschien am 29. November 2026.
 
 [Stable-Downloads](https://github.com/rabbitfiremediacreation/music-generator-desktop/releases/tag/v0.3.0) · [Versionshinweise](https://rabbitfiremediacreation.github.io/music-generator-desktop/de/guides/release-0-3-0/) · [Interaktiver Studio-Rundgang](https://rabbitfiremediacreation.github.io/music-generator-desktop/de/#features)
 

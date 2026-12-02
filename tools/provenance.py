@@ -40,7 +40,7 @@ def integrate_provenance(base,once,component):
     base=once(base,'let i=await d.mutateAsync(e);','let i=await SioniGenreFeature.inspectFile(C,e,()=>d.mutateAsync(e),source);')
     base=once(base,'onAnalysis:(e,t,source)=>L({values:e,microphone:t,source,revision:++ce.current})','onAnalysis:(e,t,source)=>L(SioniGenreFeature.shareAnalysis({values:e,microphone:t,source:{...source,method:e._sioni_basis},revision:++ce.current}))')
     base=once(base,'o&&g&&re.current!==o.revision&&','o&&g&&re.current!==o.revision&&SioniGenreFeature.takeAnalysis(o,"ace-step")&&')
-    base=once(base,'h(e=>({...Qs(e,o.values,!!o.microphone),analysis_source:o.source||null}))','h(e=>{const parsed=Qs(e,o.values,!!o.microphone),shared=SioniGenreFeature.analysisDraft(e,o);return {...parsed,...shared,lyrics:e.lyrics,style:parsed.style,instrumental:o.values._sioni_basis==="signal"?e.instrumental:parsed.instrumental};})')
+    base=once(base,'h(e=>({...Qs(e,o.values,!!o.microphone),analysis_source:o.source||null}))','h(e=>{const parsed=Qs(e,o.values,!!o.microphone),shared=SioniGenreFeature.analysisDraft(e,o,"ace-step");return {...parsed,...shared,bpm:parsed.bpm,lyrics:e.lyrics,style:parsed.style,instrumental:o.values._sioni_basis==="signal"?e.instrumental:parsed.instrumental};})')
     base=once(base,'function Lc({onEngine,engine:e,blocked:t,folderId:n,reuse:r})','function Lc({onEngine,engine:e,blocked:t,folderId:n,reuse:r,analysis})')
     base=once(base,'(0,G.jsx)(Lc,{onEngine:h,engine:p,blocked:de||me,folderId:C,reuse:P}','(0,G.jsx)(Lc,{onEngine:h,engine:p,blocked:de||me,folderId:C,reuse:P,analysis:I}')
     base=once(base,'locale:document.documentElement.lang,folder:C,blocked:de||me,reuse:P','locale:document.documentElement.lang,folder:C,blocked:de||me,reuse:P,analysis:I')

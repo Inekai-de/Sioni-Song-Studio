@@ -46,7 +46,9 @@ it.each(["click", "Enter", " "])("native audio selection via %s applies the anal
     expect(document.activeElement).toBe(upload);
     await user.keyboard(activation === "Enter" ? "{Enter}" : " ");
   }
-  await waitFor(() => expect(analyzed).toHaveBeenCalledWith({ caption: "Piano", bpm: 100 }, false));
+  await waitFor(() => expect(analyzed).toHaveBeenCalledWith(
+    { caption: "Piano", bpm: 100, analysis_source: { kind: "file", name: "雨.wav" } }, false,
+  ));
   expect(invoke.mock.calls.map(([command]) => command)).toEqual(["dialog_directory", "pick_and_analyze_audio"]);
   expect(invoke).toHaveBeenCalledWith("pick_and_analyze_audio", {
     dialog: { directory: "/home/test", title: t("dialog_audio_import"), filterName: t("dialog_audio_filter"),
@@ -93,7 +95,9 @@ it("serializes the 8 MiB drop as raw fetch bytes and applies the analysis", asyn
   fireEvent.drop(screen.getByTitle(t("drop_title")), {
     dataTransfer: { files: [new File([bytes], "雨 & Piano.wav")] },
   });
-  await waitFor(() => expect(analyzed).toHaveBeenCalledWith({ caption: "Piano", bpm: 100 }, false));
+  await waitFor(() => expect(analyzed).toHaveBeenCalledWith(
+    { caption: "Piano", bpm: 100, analysis_source: { kind: "file", name: "雨 & Piano.wav" } }, false,
+  ));
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(invoke).not.toHaveBeenCalled();
 });

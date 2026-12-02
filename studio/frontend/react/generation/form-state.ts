@@ -1,3 +1,4 @@
+import {aceMeter} from "../../musical-meter";
 import { hasGenerationText } from "../../generation-limits";
 import { samplingForSong } from "../../song-sampling";
 import { extractStyleTags } from "../../style-tags";
@@ -54,5 +55,5 @@ export function analyzedValues(previous: FormValues, analysis: Record<string, un
   const have = previous.style.split(",").map(value => value.trim()).filter(Boolean), low = new Set(have.map(value => value.toLowerCase()));
   const add = microphone ? [] : extractStyleTags(String(analysis.caption || ""), hasVocals).filter(value => !low.has(value.toLowerCase()));
   const vocal = String(analysis.vocal_language || "").toLowerCase();
-  return { ...previous, prompt: String(analysis.caption ?? analysis.prompt ?? ""), generated: false, lyricsMode: hasVocals ? "automatic" : "instrumental", lyrics: "", style: [...have, ...add].join(", "), bpm: analyzedBpm(analysis.bpm, previous.bpm), duration: !microphone && Number(analysis.duration) ? Math.min(600, Math.max(10, Math.round(Number(analysis.duration) / 5) * 5)) : previous.duration, keyscale: String(analysis.keyscale || ""), timesignature: ["4", "3", "6", "2"].includes(String(analysis.timesignature || "")) ? String(analysis.timesignature) : "", vocal_language: hasVocals && VOCAL_LANGUAGES.includes(vocal) ? vocal : previous.vocal_language };
+  return { ...previous, prompt: String(analysis.caption ?? analysis.prompt ?? ""), generated: false, lyricsMode: hasVocals ? "automatic" : "instrumental", lyrics: "", style: [...have, ...add].join(", "), bpm: analyzedBpm(analysis.bpm, previous.bpm), duration: !microphone && Number(analysis.duration) ? Math.min(600, Math.max(10, Math.round(Number(analysis.duration) / 5) * 5)) : previous.duration, keyscale: String(analysis.keyscale || ""), timesignature: aceMeter(analysis.timesignature), vocal_language: hasVocals && VOCAL_LANGUAGES.includes(vocal) ? vocal : previous.vocal_language };
 }

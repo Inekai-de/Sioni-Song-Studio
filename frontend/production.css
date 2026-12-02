@@ -333,3 +333,26 @@ dialog.sioni-package-dialog{box-sizing:border-box;width:min(460px,calc(100vw - 3
 }
 @media (forced-colors:active) {#studio #dropzone:focus-visible::after {border-color:Highlight}}
 
+
+/* Paint the existing analysis ring from left to right, then return it to idle. */
+#studio #dropzone.ok::after {
+  border: 0;
+  padding: 2px;
+  opacity: 1;
+  background: linear-gradient(90deg, #56cf80 49%, #2477ce 51%) 100% 0 / 205% 100%;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: analysis-complete 2s linear forwards;
+}
+@keyframes analysis-complete {
+  0% {background-position:100% 0;opacity:1}
+  15%,92% {background-position:0% 0;opacity:1}
+  100% {background-position:0% 0;opacity:0}
+}
+@media (prefers-reduced-motion: reduce) {
+  #studio #dropzone.ok::after {background:#56cf80;animation:analysis-complete-still 2s steps(1,end) forwards}
+}
+@keyframes analysis-complete-still { from {opacity:1} to {opacity:0} }
+@media (forced-colors:active) {
+  #studio #dropzone.ok::after {background:Highlight;forced-color-adjust:none}
+}

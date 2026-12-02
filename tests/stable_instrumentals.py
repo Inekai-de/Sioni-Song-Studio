@@ -18,6 +18,9 @@ ui.init=ui.init.replace('  globalThis.requests = [];', '''
   globalThis.requests = [];
 ''')
 ui.init += """
+window.draftWrites=[];
+const storageWrite=Storage.prototype.setItem;
+Storage.prototype.setItem=function(key,value){if(key==='sioni-stable-instrumental-v1')window.draftWrites.push(value);return storageWrite.call(this,key,value);};
 window.stableRequests=[]; window.loadedProfile=false; const replies=new Map();
 const previousInvoke=window.__TAURI_INTERNALS__.invoke;
 const previousURL=window.__TAURI_INTERNALS__.convertFileSrc;
@@ -51,6 +54,17 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     form=page.locator(".stable-creator")
     expect(form).to_be_visible()
     expect(form.get_by_label("Modell",exact=True)).to_have_value("medium-f16")
+    expect(form.locator('select[name=lead_voice]')).to_have_count(0)
+    field=form.get_by_label("Musikbeschreibung")
+    page.wait_for_timeout(380);page.evaluate("draftWrites.length=0")
+    field.press_sequentially("Piano und Streicher",delay=3)
+    page.wait_for_function("draftWrites.length>0")
+    assert len(page.evaluate("draftWrites"))==1
+    field.fill("Ruhiger Auftakt")
+    page.locator("#song-engine").select_option("ace-step")
+    page.locator("#song-engine").select_option("stable-audio")
+    expect(field).to_have_value("Ruhiger Auftakt")
+    form.get_by_label("Harmonie",exact=True).select_option("flowing")
     expect(form.get_by_label("Längenmodus")).to_have_value("auto")
     form.get_by_label("Längenmodus").select_option("fixed")
     expect(form.get_by_role("slider",name="Länge")).to_have_attribute("max","380")
@@ -77,6 +91,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         expect(page.locator('.song-inspector .song-facts')).to_contain_text('Medium F16')
         return page.evaluate("mode=>stableRequests.filter(r=>r.action==='stable-start'&&r.duration_mode===mode).at(-1)",mode)
     automatic=submit('auto')
+    assert 'shared chord tones' in automatic['style'] and 'vocals' not in automatic['prompt']
     form.get_by_label('Längenmodus').select_option('fixed')
     slider=form.get_by_role('slider',name='Länge')
     slider.evaluate("e=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'265');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}")
