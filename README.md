@@ -1,8 +1,36 @@
-# Sioni Song Studio 0.1.21
+# Sioni Song Studio 0.1.27
 
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows-Installer 0.1.21 direkt herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.21/Sioni-Song-Studio-0.1.21-Setup-Windows-x64.exe) · [Alle Versionen und Versionshinweise](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+[Windows-Installer 0.1.27 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.27/Sioni-Song-Studio-0.1.27-Setup-Windows-x64.exe) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
+## Neu in 0.1.27 · Lokales Modelltraining
+
+Im linken Menü öffnet **Modelltraining** direkt unter **Modelle & Geräte** die Trainingsseite. Oben stehen Musik-Sprachmodell, Klangmodell und die im Generator gewählte Engine. **Wann greift das Profil?** zeigt die genauen Modelldateien und die Gültigkeit für neu erzeugte ACE-Musikcodes. **Modelle wählen** öffnet die zugehörige Modellverwaltung. Darunter zeigt der obere Balken die bearbeiteten Titel und die Größe der erkannten Sammlung. Beim Einlesen der Ordner läuft die Suchanzeige und zählt gefundene Dateien. Für den laufenden Titel stehen Dateiname, Abschnitt und Laufzeit darunter. Beim Kodieren der Aufnahme zeigt der zweite Balken verarbeitete Audiozeit, beim Training gelernte Musikcodes. Beim Laden der Modelle und beim Erstellen der Beschreibung zeigt die App die aktuelle Tätigkeit. Nach einer Pause zählt sie bereits abgeschlossene Titel mit. Beim Seitenwechsel trainiert der Hintergrunddienst weiter. Nach der Rückkehr zeigt die Seite den gemeldeten Stand.
+
+Unter **Lernprofil verwenden** stehen die genaue Größe und der vollständige lokale Pfad der aktiven Trainingsdatei. **Trainingsdatenbank** zeigt den Speicherort und die Dateigröße des Analyse- und Lernstands. Ein vorhandenes SQLite-Schreibjournal wird zusätzlich ausgewiesen. Beide Pfade lassen sich kopieren. Fehlt eine Datei, zeigt das Studio den vorgesehenen Pfad und den Dateistatus. Beim Wechsel des ACE-Modellpaars lädt der Dienst auch in einer Trainingspause den dazu gespeicherten Profilstand.
+
+## Eigene Originalsongs als Trainingsmaterial
+
+Öffne **Modelltraining**. **Ordner hinzufügen** liest Musikdateien auch aus Unterordnern. Mit **Frühere Analysen übernehmen** kannst du mit bereits bekannten Originalen anfangen. Das Studio verbindet den Inhalt jeder Originalaufnahme über SHA-256 mit ihrer Analyse. Identische Dateikopien zählen einmal. Die Übersicht zeigt getrennt, wie viele Originale gefunden, analysiert und trainiert wurden. Mit **Original zuordnen** kannst du eine frühere Vorlage auf deinem Rechner suchen.
+
+Lange Originale verarbeitet der Hintergrunddienst in fortlaufenden Abschnitten von bis zu drei Minuten. Beim nächsten Durchlauf ergänzt er neu hinzugekommene Dateien.
+
+Bei alten Bibliotheksverweisen sucht das Studio die Aufnahme über ihre Song-ID. Es übernimmt vorhandene Angaben und gewinnt fehlende Musikcodes aus dem Original. Hat ein früherer Import lediglich einen Dateinamen hinterlassen, wählst du die richtige Aufnahme selbst. Neue manuelle Analysen speichern die Verbindung zur Aufnahme. Bei Mikrofonaufnahmen und Browserdateien ohne erreichbaren Pfad verwahrt das Studio eine Kopie der gelieferten Originaldaten. Die Musik in ausgewählten Ordnern bleibt an ihrem Speicherort.
+
+Das Training läuft bei geöffneter App und verwendet die gewählte Kombination aus ACE-Sprachmodell und Synthesemodell. Das Sprachmodell lernt aus den gemessenen Codes, welche musikalischen Fortsetzungen zu einer Beschreibung passen. Dabei lernt es kleine Korrekturen an der letzten Normalisierung für die Musikcode-Ausgabe. Das lokale Lernprofil liegt mit den Optimiererdaten und dem Fortschritt unter `%LOCALAPPDATA%\de.sioni.songstudio\Training`. Die Gewichtedateien des Sprachmodells und von ACE-Step XL behalten ihre Größe. Unter **Lernprofil bei der Songgenerierung anwenden** kannst du beim Generieren zwischen dem ursprünglichen Verhalten und deinem Profil wechseln.
+
+Windows verwendet für die Modellarbeit Vulkan. Neue Songaufträge haben Vorrang. Beim Pausieren bleiben fertig analysierte Abschnitte und bestätigte Lernschritte gespeichert. Für einen Klangvergleich verwende denselben Prompt, dieselben Einstellungen und denselben Seed. **Rauschen mindern** im Songdetail dient weiterhin der Nachbearbeitung.
+
+## Automatische Songlänge
+
+Im Automodus plant ACE-Step Gesang nach Tempo, Takt, gesungenen Zeilen und Wiederholungen. Wenn ACE-Step die Lyrics erst beim Generieren erstellt, plant das Studio vorab Platz für Strophen und Refrain ein. Die Anzeige im Generator gilt für alle Varianten desselben Auftrags. Eine ausdrücklich angegebene Gesamtdauer und der Kurztest haben Vorrang.
+
+## Audioqualität und Nachbearbeitung
+
+Im Songdetail öffnet **Rauschen mindern** eine Hörprobe mit Original und Bearbeitung. Das Studio sucht eine möglichst gleichmäßige, leise Rauschstelle. Erkennt es keine passende Stelle, kannst du eine halbe Sekunde ab der Abspielposition vorschlagen. Die Bearbeitung dämpft gleichmäßiges Höhenrauschen frequenzabhängig um bis zu 6 dB. Über **WAV-Kopie speichern** exportierst du das Ergebnis als 24-Bit-WAV. WAV-Aufnahmen behalten ihre Abtastrate. Andere Formate werden für die Bearbeitung mit 48 kHz dekodiert.
+
+Die reguläre ACE-Pegelanpassung bringt normale Aufnahmen auf eine Sample-Spitze von −1 dBFS. Der maximale Anstieg beträgt rund 12 dB. Aufnahmen mit sehr niedrigem Spitzenpegel (bis −26 dBFS) behalten ihren ursprünglichen Pegel. Die ausdrücklich gewählte Perzentilbegrenzung und WAV-Float-Exporte behalten ihre jeweilige Bedeutung. Bei gewöhnlicher Turbo-Generierung mit Euler verwendet ACE die im Projekt dokumentierte Haar-Korrektur in zwei Frequenzbereichen. Explizite Generatorwerte haben Vorrang. Bei XL-SFT ist diese Korrektur im automatischen Betrieb ausgeschaltet.
 
 ## Vom ersten Motiv bis zum Export
 
@@ -28,9 +56,9 @@ Die Screenshots zeigen die Programmoberfläche von Version 0.1.20 mit Demo-Aufna
 
 ## Windows-Download und Quellstand
 
-Die Setup-EXE für Windows x64 steht auf der GitHub-Seite unter **Releases**. Die Version 0.1.21 baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
+Das Setup für Windows x64 findest du unter **Releases**. Sioni Song Studio baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
 
-Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die fünf in der Anleitung genannten vorgebauten Module findest du auch in der installierten 0.1.21. [Dateipfade und Prüfsummen](vorgebaut/README.md).
+Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die sieben vorgebauten Module findest du in der Windows-Installation. Das vollständige Projektpaket enthält sie zusammen mit den Engine-Ressourcen. [Dateipfade und Prüfsummen](vorgebaut/README.md).
 
 ## Neu in 0.1.21
 
@@ -144,5 +172,7 @@ python3 tests/roundtrip.py build/ui-work --chrome /pfad/zu/chromium --runner tes
 Die Instrumentalprüfung mit audio.cpp 0.9.5 hat für **Medium Q8** und **Small Music Q8** jeweils fünf Sekunden Stereo-PCM mit 44.100 Hz, 220.500 Sampleframes und unterschiedlichen Kanälen erzeugt. Diese beiden Hörproben wurden auf der CPU gerechnet. Der Windows-x64-Installer enthält den Vulkan-Adapter. Messwerte einer physischen Radeon RX 7900 XT stehen noch aus.
 
 Die Bibliotheksprüfung umfasste 1.005 Aufnahmen, den Autoplay-Wechsel von Nummer 100 auf 101, das Ausschalten mitten im Song und die Suche im gesamten Bestand. Die Importprüfung stellte 506 Aufnahmen einschließlich Zuordnungen, Playlists und vorhandenen Audiodateien wieder her.
+
+Das Trainingsmodul baust du auf Windows mit `cargo build --release --locked --lib --manifest-path studio/scripts/desktop/music-learning/Cargo.toml`. Kopiere die erzeugte `SioniMusicLearning.dll` nach `vorgebaut/`. Die Trainingsengine, die Musikcode-Ausgabe und der GPU-Analysator werden mit dem folgenden ACE-Build erstellt. Der lokale Audiodecoder lässt sich mit `tools/learning_codec.sh` nachbauen. Die geprüfte FFmpeg-Quellversion steht bei der Engine unter `learning/FFmpeg-source.txt`.
 
 Die Windows-ACE-Engine lässt sich mit `tools/ace_windows.py` und den beiden dort geprüften Quellarchiven für ACE 6013134 und GGML 2eddaf9 reproduzieren. Alle Quellen der Modellerweiterung liegen unter `studio/scripts/desktop` und `studio/src-tauri/src`.

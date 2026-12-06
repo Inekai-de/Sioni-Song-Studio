@@ -19,6 +19,17 @@ with tempfile.TemporaryDirectory() as temp:
     unpack_source(installer,folder)
     host=(folder/"Sioni Song Studio.exe").read_bytes()
     assert host==(ROOT/"modified/Sioni Song Studio.exe").read_bytes()
+    from ui_assets import toc,decompress
+    assets=toc(host)
+    def embedded(suffix):
+        key=next(k for k in assets if k.endswith(suffix));off,length,_=assets[key];return decompress(host[off:off+length])
+    from integrate import CSS,MAIN
+    css=embedded(CSS);js=embedded(MAIN)
+    assert b".sioni-training .training-state" in css and b"progress:indeterminate" in css
+    assert all(token in js for token in (b"training-current-line", b"Gesamtfortschritt", b"Modelltraining", b"profile_bound", b"training-location", b"windowMaximize"))
+    assert b"Sioni Window Caption" in css and b"--library-control-height" in css
+    assert b"0.1.27" in js
+
     assert b"Stable Audio" in (folder/"README.md").read_bytes()
 with installer.open("rb") as file, mmap.mmap(file.fileno(),0,access=mmap.ACCESS_READ) as data:
     _,table=enc_header(data)
@@ -27,6 +38,7 @@ with installer.open("rb") as file, mmap.mmap(file.fileno(),0,access=mmap.ACCESS_
     delete_name="{app}\\Sioni Studio UI.exe".encode("utf-16le")
     end_name=header.index(delete_name)+len(delete_name)
     assert struct.unpack_from("<I",header,end_name+6*4+4)[0]==0x0a000000
+    assert b"SioniMusicLearning.dll" in host and b"SioniMusicLearningVersion" in host
     assert b"SioniStudioCore.dll" in host
     records=locations(read_block(data,next_block)[0])
     count=0

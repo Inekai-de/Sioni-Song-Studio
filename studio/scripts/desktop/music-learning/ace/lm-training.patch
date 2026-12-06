@@ -1,0 +1,162 @@
+--- a/src/qwen3-lm.h
++++ b/src/qwen3-lm.h
+@@ -477,7 +477,7 @@
+ 
+ // Forward pass: token_ids[n_tokens] -> logits[vocab_size] (last token only)
+ // kv_set: which KV cache set to use (0=conditional, 1=unconditional for CFG)
+-static void qw3lm_forward(Qwen3LM * m, const int * token_ids, int n_tokens, int kv_set, float * logits) {
++static void qw3lm_forward(Qwen3LM * m, const int * token_ids, int n_tokens, int kv_set, float * logits, ggml_tensor * audio_norm=nullptr, float * states=nullptr) {
+     if (m->batch_graph.graph.sched_allocated) {
+         static_graph_release(&m->batch_graph.graph, m->sched);
+         m->batch_graph.built = false;
+@@ -557,15 +557,15 @@
+     }
+ 
+     // Final norm
+-    hidden = qwen3_rms_norm(ctx, hidden, m->final_norm, c.rms_norm_eps);
++    hidden = qwen3_rms_norm(ctx, hidden, audio_norm ? audio_norm : m->final_norm, c.rms_norm_eps);
+ 
+     // Extract last token hidden state: [H, n_tokens] -> [H, 1]
+-    if (n_tokens > 1) {
++    if (!states && n_tokens > 1) {
+         hidden = ggml_view_1d(ctx, hidden, H, (int64_t) (n_tokens - 1) * H * sizeof(float));
+     }
+ 
+     // LM head: logits = embed_tokens^T @ hidden -> [V, 1]
+-    struct ggml_tensor * lgt = ggml_mul_mat(ctx, m->embed_tokens, hidden);
++    struct ggml_tensor * lgt = states ? hidden : ggml_mul_mat(ctx, m->embed_tokens, hidden);
+     ggml_set_name(lgt, "logits");
+     ggml_set_output(lgt);
+     ggml_build_forward_expand(gf, lgt);
+@@ -613,7 +613,8 @@
+     ggml_backend_sched_graph_compute(m->sched, gf);
+ 
+     // Read logits [V]
+-    ggml_backend_tensor_get(lgt, logits, 0, c.vocab_size * sizeof(float));
++    if (states) ggml_backend_tensor_get(lgt, states, 0, (size_t)H*n_tokens*sizeof(float));
++    else ggml_backend_tensor_get(lgt, logits, 0, c.vocab_size * sizeof(float));
+ 
+     // Advance KV position. The arena and the sched allocation persist
+     // into the next forward.
+@@ -632,7 +633,7 @@
+                                 int         N,
+                                 float *     logits,
+                                 int         lm_offset = 0,
+-                                int         lm_count  = 0) {
++                                int         lm_count  = 0, ggml_tensor * audio_norm=nullptr) {
+     const Qwen3LMConfig & c   = m->cfg;
+     int                   D   = c.head_dim;
+     int                   Nh  = c.n_heads;
+@@ -813,7 +814,7 @@
+         }
+ 
+         // Final norm + LM head
+-        hidden                         = qwen3_rms_norm(ctx, hidden, m->final_norm, c.rms_norm_eps);
++        hidden                         = qwen3_rms_norm(ctx, hidden, audio_norm ? audio_norm : m->final_norm, c.rms_norm_eps);
+         out_V                          = (lm_count > 0) ? lm_count : c.vocab_size;
+         struct ggml_tensor * lm_weight = m->embed_tokens;
+         if (lm_count > 0 && m->lm_head_phase2) {
+--- a/src/pipeline-lm.cpp
++++ b/src/pipeline-lm.cpp
+@@ -9,6 +9,7 @@
+ #include "model-store.h"
+ #include "prompt.h"
+ #include "qwen3-lm.h"
++#include "sioni-music-gain.h"
+ #include "sampling.h"
+ #include "timer.h"
+ 
+@@ -298,7 +299,7 @@
+                                                  const char *                   negative_prompt,
+                                                  bool                           use_batch_cfg,
+                                                  bool (*cancel)(void *),
+-                                                 void * cancel_data) {
++                                                 void * cancel_data, ggml_tensor * audio_norm) {
+     int  N       = (int) aces.size();
+     int  V       = m->cfg.vocab_size;
+     bool use_cfg = cfg_scale > 1.0f;
+@@ -340,14 +341,14 @@
+     std::vector<std::vector<float>> prefill_logits_vec(N, std::vector<float>(V));
+ 
+     if (shared_prompt) {
+-        qw3lm_forward(m, prompts[0].data(), (int) prompts[0].size(), 0, prefill_logits_vec[0].data());
++        qw3lm_forward(m, prompts[0].data(), (int) prompts[0].size(), 0, prefill_logits_vec[0].data(), audio_norm);
+         for (int i = 1; i < N; i++) {
+             qw3lm_copy_kv(m, 0, i);
+             prefill_logits_vec[i] = prefill_logits_vec[0];
+         }
+     } else {
+         for (int i = 0; i < N; i++) {
+-            qw3lm_forward(m, prompts[i].data(), (int) prompts[i].size(), i, prefill_logits_vec[i].data());
++            qw3lm_forward(m, prompts[i].data(), (int) prompts[i].size(), i, prefill_logits_vec[i].data(), audio_norm);
+         }
+     }
+ 
+@@ -355,7 +356,7 @@
+     std::vector<std::vector<float>> prefill_logits_uncond_vec(N, std::vector<float>(V));
+     if (use_cfg) {
+         if (shared_prompt) {
+-            qw3lm_forward(m, unconds[0].data(), (int) unconds[0].size(), N, prefill_logits_uncond_vec[0].data());
++            qw3lm_forward(m, unconds[0].data(), (int) unconds[0].size(), N, prefill_logits_uncond_vec[0].data(), audio_norm);
+             for (int i = 1; i < N; i++) {
+                 qw3lm_copy_kv(m, N, N + i);
+                 prefill_logits_uncond_vec[i] = prefill_logits_uncond_vec[0];
+@@ -363,7 +364,7 @@
+         } else {
+             for (int i = 0; i < N; i++) {
+                 qw3lm_forward(m, unconds[i].data(), (int) unconds[i].size(), N + i,
+-                              prefill_logits_uncond_vec[i].data());
++                              prefill_logits_uncond_vec[i].data(), audio_norm);
+             }
+         }
+     }
+@@ -483,13 +484,13 @@
+             // Workaround for backends where batched multi-sequence attention
+             // produces wrong results (e.g. ROCm/gfx1201). Same logit layout.
+             qw3lm_forward_batch(m, batch_tokens.data(), batch_sets.data(), n_active, batch_logits.data(), lm_offset,
+-                                lm_count);
++                                lm_count, audio_norm);
+             qw3lm_forward_batch(m, batch_tokens.data() + n_active, batch_sets.data() + n_active, n_active,
+-                                batch_logits.data() + (size_t) n_active * out_V, lm_offset, lm_count);
++                                batch_logits.data() + (size_t) n_active * out_V, lm_offset, lm_count, audio_norm);
+         } else {
+             int actual_batch_size = use_cfg ? (2 * n_active) : n_active;
+             qw3lm_forward_batch(m, batch_tokens.data(), batch_sets.data(), actual_batch_size, batch_logits.data(),
+-                                lm_offset, lm_count);
++                                lm_offset, lm_count, audio_norm);
+         }
+ 
+         // 3. TARGETED CFG & LOGIT EXTRACTION
+@@ -884,8 +885,9 @@
+         fprintf(stderr, "[LM-Generate] %s mode, no audio code generation\n",
+                 mode == LM_MODE_INSPIRE ? "Inspire" : "Format");
+     } else if (!user_has_codes) {
++        sioni_music::GenerationNorm personal(model,ctx->params.model_path);
+         batch_codes = run_phase2_batch(model, *bpe, aces, temperature, top_p, top_k, seeds, cfg_scale, neg_prompt,
+-                                       ctx->params.use_batch_cfg, cancel, cancel_data);
++                                       ctx->params.use_batch_cfg, cancel, cancel_data, personal.value);
+         if (batch_codes.empty()) {
+             return -1;
+         }
+--- a/tools/ace-understand.cpp
++++ b/tools/ace-understand.cpp
+@@ -81,6 +81,8 @@
+             request_path = argv[++i];
+         } else if (!strcmp(argv[i], "-o") && i + 1 < argc) {
+             output_path = argv[++i];
++        } else if (!strcmp(argv[i], "--codes-only")) {
++            dump_dir = "";
+         } else if (!strcmp(argv[i], "--dump") && i + 1 < argc) {
+             dump_dir = argv[++i];
+         } else if (!strcmp(argv[i], "--max-seq") && i + 1 < argc) {
+--- a/src/pipeline-understand.cpp
++++ b/src/pipeline-understand.cpp
+@@ -212,7 +212,7 @@
+     fprintf(stderr, "[Understand-Tok] %d codes (%.2fs @ 5Hz), %.0fms\n", T_5Hz, (float) T_5Hz / 5.0f, t_tok.ms());
+ 
+     // dump: save latents and codes for test-tok-cossim.py
+-    if (ctx->params.dump_dir) {
++    if (ctx->params.dump_dir && ctx->params.dump_dir[0]) {
+         DebugDumper dbg;
+         debug_init(&dbg, ctx->params.dump_dir);
+         debug_dump_2d(&dbg, "tok_latents", latents.data(), T_25Hz, 64);

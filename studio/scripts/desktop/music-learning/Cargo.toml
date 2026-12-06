@@ -1,0 +1,19 @@
+[package]
+name = "sioni-music-learning"
+version = "0.1.27"
+edition = "2021"
+publish = false
+[lib]
+name = "SioniMusicLearning"
+crate-type = ["cdylib","rlib"]
+[dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = "1"
+sha2 = "0.10"
+walkdir = "2"
+tempfile = "3"
+fs2 = "0.4"
+hound = "3.5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features=["Win32_Foundation","Win32_System_JobObjects","Win32_Security","Win32_System_Threading"]}

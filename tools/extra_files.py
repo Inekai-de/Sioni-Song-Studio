@@ -7,6 +7,7 @@ from paths import ROOT,SOURCE
 
 def catalog():
     files={"SioniStudioCore.dll":ROOT/"modified/SioniStudioCore.dll"}
+    files["SioniMusicLearning.dll"]=SOURCE/"vorgebaut/SioniMusicLearning.dll"
     engine=SOURCE/"studio/src-tauri/resources/engine"
     for path in sorted(engine.rglob("*")):
         if path.is_file() and path.name not in (".gitkeep",):files["Produktion/engine/"+path.relative_to(engine).as_posix()]=path

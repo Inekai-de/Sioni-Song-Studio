@@ -356,3 +356,9 @@ dialog.sioni-package-dialog{box-sizing:border-box;width:min(460px,calc(100vw - 3
 @media (forced-colors:active) {
   #studio #dropzone.ok::after {background:Highlight;forced-color-adjust:none}
 }
+
+/* The filter selector, the two adjacent buttons and search share one control line. */
+#studio .libhead { --library-control-height: max(29px,1.8rem); }
+#studio .libhead .genre-tools > :is(select,button),#studio .libhead input[type=search] {
+  box-sizing: border-box; height: var(--library-control-height); min-height: var(--library-control-height); padding-block: 3px;
+}

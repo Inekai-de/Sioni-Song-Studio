@@ -28,8 +28,14 @@ def main():
     args=parser.parse_args(); work=args.work.resolve(); src=work/'source'; ggml=work/'ggml'; bin=args.tools.resolve(); build=work/'objects';build.mkdir(parents=True,exist_ok=True)
     unpack(args.ace,'d62529c6f7d07bf6fcd36511e8a238bf983d87b3b8cc64b2e7939f5fdbb20808',src)
     unpack(args.ggml,'51e43995eda10667fdc5826a9e2a8cfcb9981de92f8a54dca6618ee6bdb7ebb1',ggml)
-    for patch in ['acestep-iterations-windows.patch','acestep-title-registry.patch','acestep-windows-unicode.patch']:
+    for patch in ['acestep-iterations-windows.patch','acestep-title-registry.patch','acestep-windows-unicode.patch','acestep-song-quality.patch']:
         subprocess.run(['git','apply',DESKTOP/'patches'/patch],cwd=src,check=True)
+    learning=DESKTOP/'music-learning/ace'
+    subprocess.run(['git','apply',learning/'lm-training.patch'],cwd=src,check=True)
+    subprocess.run(['git','apply',learning/'progress.patch'],cwd=src,check=True)
+    shutil.copyfile(learning/'sioni-training-progress.h',src/'src/sioni-training-progress.h')
+    shutil.copyfile(learning/'sioni-music-gain.h',src/'src/sioni-music-gain.h')
+    shutil.copyfile(learning/'ace-learn.cpp',src/'tools/ace-learn.cpp')
     for dest,name in [('src/desktop-generation-limits.h','engine-generation-limits.h'),('src/desktop-windows-paths.h','engine-windows-paths.h'),('tools/desktop-windows-cli.cpp','engine-windows-cli.cpp'),('src/ace-resident.h','ace-resident.h')]:shutil.copyfile(DESKTOP/name,src/dest)
     p=src/'tools/ace-server.cpp'; original=p.read_text();code=original
     def change(anchor, replacement):
@@ -53,19 +59,29 @@ def main():
     }''')
     change('yyjson_mut_obj_add_str(doc, root, "version", ACE_VERSION);','yyjson_mut_obj_add_str(doc, root, "version", ACE_VERSION);\n    if(sioni_preloaded)yyjson_mut_obj_add_str(doc,root,"loaded_synth_model",sioni_preloaded);')
     p.write_text(code)
-    (build/'version.h').write_text('#pragma once\n#define ACE_VERSION "6013134 Sioni 0.1.16"\n')
+    (build/'version.h').write_text('#pragma once\n#define ACE_VERSION "6013134 Sioni 0.1.26"\n')
     raw=(src/'tools/public/index.html.gz').read_bytes();(build/'index.html.gz.hpp').write_text('unsigned char index_html_gz[]={'+','.join(map(str,raw))+'};\nunsigned int index_html_gz_len='+str(len(raw))+';\n')
     for name in ['ggml','ggml-base']:
         dll=ENGINE/(name+'.dll'); exports=subprocess.check_output([bin/'llvm-readobj','--coff-exports',dll],text=True)
         names=re.findall(r'^  Name: (\S+)$',exports,re.M);assert len(names)>10
         df=build/(name+'.def'); df.write_text('LIBRARY '+name+'.dll\nEXPORTS\n'+'\n'.join(names)+'\n')
         subprocess.run([bin/'x86_64-w64-mingw32-dlltool','-d',df,'-l',build/('lib'+name+'.a')],check=True)
-    files=['vendor/yyjson/yyjson.c','vendor/cpp-httplib/httplib.cpp','src/request.cpp','src/model-store.cpp','src/pipeline-lm.cpp','src/pipeline-synth.cpp','src/pipeline-synth-ops.cpp','src/pipeline-understand.cpp','tools/ace-server.cpp','tools/desktop-windows-cli.cpp']
+    files=['vendor/yyjson/yyjson.c','vendor/cpp-httplib/httplib.cpp','src/request.cpp','src/model-store.cpp','src/pipeline-lm.cpp','src/pipeline-synth.cpp','src/pipeline-synth-ops.cpp','src/pipeline-understand.cpp','tools/desktop-windows-cli.cpp']
     def compile(file):
         cc=bin/('x86_64-w64-mingw32-gcc' if file.endswith('.c') else 'x86_64-w64-mingw32-g++');out=build/(Path(file).name+'.o');opts=[] if file.endswith('.c') else ['-std=c++17']
-        subprocess.run([cc,*opts,'-O2','-DNDEBUG','-DWIN32_LEAN_AND_MEAN','-DNOMINMAX','-D_WIN32_WINNT=0x0a00','-DGGML_SHARED','-Wno-deprecated-declarations',*['-I'+str(p) for p in (src,src/'src',src/'vendor/yyjson',src/'vendor/cpp-httplib',ggml/'include',build)],'-c',src/file,'-o',out],check=True);return out
+        # The pinned GGML DLLs use the 128-byte tensor names from ACE's CMakeLists.
+        subprocess.run([cc,*opts,'-O2','-DNDEBUG','-DWIN32_LEAN_AND_MEAN','-DNOMINMAX','-D_WIN32_WINNT=0x0a00','-DGGML_SHARED','-DGGML_MAX_NAME=128','-Wno-deprecated-declarations',*['-I'+str(p) for p in (src,src/'src',src/'vendor/yyjson',src/'vendor/cpp-httplib',ggml/'include',build)],'-c',src/file,'-o',out],check=True);return out
     with ThreadPoolExecutor(max_workers=args.jobs) as executor:objects=list(executor.map(compile,files))
-    out=build/'ace-server.exe'; subprocess.run([bin/'x86_64-w64-mingw32-g++','-static','-s','-municode','-Wl,--stack,8388608',*objects,'-L'+str(build),'-lggml','-lggml-base','-lws2_32','-lcrypt32','-liphlpapi','-lbcrypt','-o',out],check=True)
-    shutil.copyfile(out,ENGINE/'ace-server.exe')
-    manifest=ENGINE/'VERSION.desktop.json';data=json.loads(manifest.read_text());data['files']['ace-server.exe']=hashlib.sha256(out.read_bytes()).hexdigest();manifest.write_text(json.dumps(data,indent=2)+'\n');print(data['files']['ace-server.exe'],flush=True)
+    manifest = ENGINE / 'VERSION.desktop.json'
+    data = json.loads(manifest.read_text())
+    for name in ('ace-server', 'ace-synth', 'ace-lm', 'ace-learn', 'ace-understand'):
+        entry = compile('tools/' + name + '.cpp')
+        executable = build / (name + '.exe')
+        subprocess.run([bin/'x86_64-w64-mingw32-g++', '-static', '-s', '-municode',
+                        '-Wl,--stack,8388608', *objects, entry, '-L'+str(build),
+                        '-lggml', '-lggml-base', '-lws2_32', '-lcrypt32', '-liphlpapi',
+                        '-lbcrypt', '-o', executable], check=True)
+        shutil.copyfile(executable, ENGINE / executable.name)
+        data['files'][executable.name] = hashlib.sha256(executable.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(data, indent=2)+'\n')
 if __name__=='__main__':main()

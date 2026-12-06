@@ -1,3 +1,4 @@
+import {vocalSeconds} from "./vocal-duration";
 import {meterText} from "./musical-meter";
 /** Plan a musical duration using only information available before the render. */
 export type LengthMode = 'auto' | 'fixed';
@@ -27,7 +28,7 @@ export function estimateLength(input: LengthInput, profile: string, min: number,
   // Duration instructions added by the user still apply to the new piece.
   const referencePrompt = input.reference_prompt?.trim().toLowerCase();
   const containsReference = Boolean(referencePrompt && text.includes(referencePrompt));
-  const durationText = containsReference ? text.replace(referencePrompt!, ' ') : text;
+  const durationText = containsReference ? text.split(referencePrompt!).join(' ') : text;
   // Older drafts only stored the source duration. Do not treat it as a new request
   // if it also appears in their description, or survives a partial edit.
   const reference = Number(input.reference_duration);
@@ -46,6 +47,9 @@ export function estimateLength(input: LengthInput, profile: string, min: number,
   const beatsPerBar = denominator === 8 && beats >= 6 && beats % 3 === 0 ? beats / 3 : beats;
   const barSeconds = beatsPerBar * 60 / bpm;
   const lyrics = input.instrumental ? '' : String(input.lyrics || '').trim();
+  if (!input.instrumental && /ace[-_]?step/i.test(profile)) {
+    return limit(vocalSeconds(lyrics, bpm, beatsPerBar, text));
+  }
   const counts = lyrics.split(/\r?\n/).filter(s => !/^\s*\[.*\]\s*$/.test(s))
     .map(line => (line.match(/[\p{L}\p{N}]+/gu) || []).length).filter(Boolean);
 

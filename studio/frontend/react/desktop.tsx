@@ -1,3 +1,6 @@
+import * as React from "react";
+import {captionButton} from "../sioni/window-caption.jsx";
+import "../sioni/window-caption.css";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { useIsMutating } from "@tanstack/react-query";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -68,8 +71,10 @@ export function useDesktop(busy:boolean, flush:RefObject<()=>Promise<void>>, con
   return {requestClose,closingAccepted};
 }
 
+const TitlebarMaximize = captionButton(React);
+
 export function WindowBar({onClose,studioControls}:{onClose:()=>Promise<void>;studioControls?:StudioControls}){
-  const {t}=useI18n();
+  const {t,language}=useI18n();
   const choice = useSyncExternalStore(subscribeTitlebarDesign, currentTitlebarDesign);
   const design = choice === "auto" ? desktopBranding?.id : choice === "classic" ? undefined : choice;
   return <header className="titlebar" data-titlebar-design={design}>
@@ -83,7 +88,7 @@ export function WindowBar({onClose,studioControls}:{onClose:()=>Promise<void>;st
     </div>}
     <nav aria-label="Sioni Song Studio">
     <button id="windowMinimize" aria-label={t("desktop_minimize")} onClick={()=>{void getCurrentWindow().minimize();}}>−</button>
-    <button id="windowMaximize" aria-label={t("desktop_maximize")} onClick={()=>{void getCurrentWindow().toggleMaximize();}}>□</button>
+    <TitlebarMaximize getWindow={getCurrentWindow} locale={language} maximizeLabel={t("desktop_maximize")} />
     <button id="windowClose" aria-label={t("desktop_close")} onClick={()=>{void onClose();}}>×</button>
   </nav></header>;
 }

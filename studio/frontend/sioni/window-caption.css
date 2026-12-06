@@ -1,0 +1,4 @@
+@font-face { font-family: "Sioni Window Caption"; src: local("Segoe Fluent Icons"),local("Segoe MDL2 Assets"); }
+.titlebar #windowMaximize { display: inline-grid; place-items: center; }
+.titlebar #windowMaximize .window-caption-glyph { font: 400 10px/1 "Sioni Window Caption"; }
+.titlebar #windowMaximize .window-caption-shape { width: 10px; height: 10px; stroke-width: 1px; }

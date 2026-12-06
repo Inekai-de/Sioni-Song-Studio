@@ -1,0 +1,116 @@
+diff --git a/src/audio-io.h b/src/audio-io.h
+index 0976b88..cd49855 100644
+--- a/src/audio-io.h
++++ b/src/audio-io.h
+@@ -324,6 +324,25 @@ static void audio_normalize(float * audio, int n_total, int peak_clip = 10) {
+         peak_clip = 999;
+     }
+ 
++    // A real peak needs no percentile buffer. Set normal recordings to -1 dBFS
++    // and smoothly limit the boost for recordings that contain very little signal.
++    if (peak_clip == 0) {
++        float peak = 0.0f;
++        for (int i = 0; i < n_total; ++i) {
++            if (!std::isfinite(audio[i])) audio[i] = 0.0f;
++            peak = std::max(peak, std::fabs(audio[i]));
++        }
++        constexpr float ceiling = 0.89125094f;
++        constexpr float quiet_peak = 0.05f;
++        constexpr float max_boost = 4.0f;
++        const float allowed_boost = std::clamp(peak / quiet_peak, 1.0f, max_boost);
++        const float gain = std::min(ceiling / std::max(peak, quiet_peak), allowed_boost);
++        if (gain != 1.0f) {
++            for (int i = 0; i < n_total; ++i) audio[i] *= gain;
++        }
++        return;
++    }
++
+     // collect absolute values
+     std::vector<float> absvals((size_t) n_total);
+     for (int i = 0; i < n_total; i++) {
+diff --git a/src/pipeline-synth-ops.cpp b/src/pipeline-synth-ops.cpp
+index c8e8c1f..e09d4fc 100644
+--- a/src/pipeline-synth-ops.cpp
++++ b/src/pipeline-synth-ops.cpp
+@@ -240,6 +240,15 @@ int ops_resolve_params(const AceSynth * ctx, const AceRequest * reqs, int batch_
+     s.guidance_scale = s.rr.guidance_scale;
+     s.shift          = s.rr.shift;
+ 
++    // Use ACE-Step's Haar double preset for ordinary Turbo generation only.
++    // The loaded GGUF supplies the model type, including renamed model files.
++    if (ctx->meta->is_turbo && !s.rr.dcw_explicit && s.rr.task_type == TASK_TEXT2MUSIC &&
++        s.rr.solver == SOLVER_EULER && s.T_cover == 0) {
++        s.rr.dcw_mode = "double";
++        s.rr.dcw_scaler = 0.05f;
++        s.rr.dcw_high_scaler = 0.02f;
++    }
++
+     const int requested_steps = s.num_steps;
+     s.num_steps = desktop_inference_steps(requested_steps, ctx->meta->is_turbo);
+     if (requested_steps > DESKTOP_MAX_INFERENCE_STEPS) {
+diff --git a/src/request.cpp b/src/request.cpp
+index ed40e65..b469c31 100644
+--- a/src/request.cpp
++++ b/src/request.cpp
+@@ -42,6 +42,7 @@ void request_init(AceRequest * r) {
+     r->inference_steps      = 0;     // 0 = auto (turbo: 8, base/sft: 50)
+     r->guidance_scale       = 0.0f;  // 0 = auto (1.0 for all models)
+     r->shift                = 0.0f;  // 0 = auto (turbo: 3.0, base/sft: 1.0)
++    r->dcw_explicit         = false;
+     r->dcw_scaler           = 0.0f;
+     r->dcw_high_scaler      = 0.0f;
+     r->dcw_mode             = DCW_MODE_LOW;
+@@ -63,7 +64,7 @@ void request_init(AceRequest * r) {
+     r->adapter              = "";
+     r->adapter_scale        = 1.0f;
+     r->vae                  = "";
+-    r->peak_clip            = 10;
++    r->peak_clip            = 0;
+     r->mp3_bitrate          = 128;
+ }
+ 
+@@ -175,12 +176,15 @@ static void request_parse_obj(yyjson_val * obj, AceRequest * r) {
+         r->shift = (float) yyjson_get_num(v);
+     }
+     if ((v = yyjson_obj_get(obj, "dcw_scaler")) && yyjson_is_num(v)) {
++        r->dcw_explicit = true;
+         r->dcw_scaler = (float) yyjson_get_num(v);
+     }
+     if ((v = yyjson_obj_get(obj, "dcw_high_scaler")) && yyjson_is_num(v)) {
++        r->dcw_explicit = true;
+         r->dcw_high_scaler = (float) yyjson_get_num(v);
+     }
+     if ((v = yyjson_obj_get(obj, "dcw_mode")) && yyjson_is_str(v)) {
++        r->dcw_explicit = true;
+         r->dcw_mode = yyjson_get_str(v);
+     }
+     if ((v = yyjson_obj_get(obj, "audio_cover_strength")) && yyjson_is_num(v)) {
+@@ -400,13 +404,13 @@ static yyjson_mut_doc * request_build_doc(const AceRequest * r, bool sparse) {
+     if (all || r->shift != def.shift) {
+         yyjson_mut_obj_add_real(doc, root, "shift", r->shift);
+     }
+-    if (all || r->dcw_scaler != def.dcw_scaler) {
++    if (all || r->dcw_explicit || r->dcw_scaler != def.dcw_scaler) {
+         yyjson_mut_obj_add_real(doc, root, "dcw_scaler", r->dcw_scaler);
+     }
+-    if (all || r->dcw_high_scaler != def.dcw_high_scaler) {
++    if (all || r->dcw_explicit || r->dcw_high_scaler != def.dcw_high_scaler) {
+         yyjson_mut_obj_add_real(doc, root, "dcw_high_scaler", r->dcw_high_scaler);
+     }
+-    if (all || r->dcw_mode != def.dcw_mode) {
++    if (all || r->dcw_explicit || r->dcw_mode != def.dcw_mode) {
+         yyjson_mut_obj_add_str(doc, root, "dcw_mode", r->dcw_mode.c_str());
+     }
+     // solver is always emitted for the same reason as task_type: the
+diff --git a/src/request.h b/src/request.h
+index 8ce72e5..6127d96 100644
+--- a/src/request.h
++++ b/src/request.h
+@@ -56,6 +56,7 @@ struct AceRequest {
+     // "double", dcw_high_scaler is the independent scaler for the high
+     // band. Both scalers are modulated by t_curr. 0.0 disables (bit-perfect
+     // master). Paper-recommended starting value: 0.1.
++    bool        dcw_explicit = false;  // Preserve a deliberate zero across LM / synth.
+     float       dcw_scaler;       // 0.0 (disabled)
+     float       dcw_high_scaler;  // 0.0 (only read in mode "double")
+     std::string dcw_mode;         // "low"

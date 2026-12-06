@@ -18,7 +18,7 @@ def bind_voice_schema(data, sections, payload, payload_va, source):
     ip = text[1] + site - text[3] + 7
     assert ip + struct.unpack_from("<i", data, site+3)[0] == rdata[1] + start - rdata[3]
     assert struct.unpack_from("<I",data,site+14)[0] == len(old)
-    schema = old + Path(source).read_bytes() + Path(source).with_name("production_queue.sql").read_bytes() + Path(source).with_name("library_pages.sql").read_bytes()
+    schema = old + Path(source).read_bytes() + Path(source).with_name("production_queue.sql").read_bytes() + Path(source).with_name("library_pages.sql").read_bytes() + Path(source).with_name("music_learning.sql").read_bytes()
     struct.pack_into("<i",data,site+3,payload_va + len(payload) - ip)
     struct.pack_into("<I",data,site+14,len(schema))
     payload.extend(schema)

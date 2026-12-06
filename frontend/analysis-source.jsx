@@ -1,3 +1,4 @@
+import {archiveAnalysis} from "./analysis-archive.js";
 import {aceMeter} from "../studio/frontend/musical-meter.ts";
 import {applyLeadVoice} from "../studio/frontend/musical-direction.ts";
 const eventName = "sioni-analyze-recording";
@@ -65,7 +66,9 @@ export async function fileSource(backend, file) {
         title: exact.title || exact.caption || file.name,
       };
   } catch {}
-  return { kind: "file", name: cleanName(file.name) };
+  const source={ kind: "file", name: cleanName(file.name) };
+  if(file.directory) Object.defineProperty(source,"originalPath",{value:full,enumerable:false});
+  return source;
 }
 export async function generateWithSource(backend, input) {
   const request = applyLeadVoice(input);
@@ -220,7 +223,23 @@ export async function inspectFile(backend,file,native,source){
   let known;
   if(source?.song_id)try{const song=await backend.song(source.song_id),m=song.result_meta||{},p=song.params||{};
     known={caption:m.caption||p.prompt||song.caption,bpm:m.bpm||p.bpm,keyscale:m.keyscale||p.keyscale,timesignature:m.timesignature||p.timesignature,duration:m.duration,lyrics:song.lyrics||m.lyrics,vocal_language:m.vocal_language||p.vocal_language};}catch{}
-  return inspectRecording(file,native,known);
+  const lease=crypto.randomUUID();
+  const mark=state=>Promise.resolve().then(()=>backend.saveFolder?.(lease,"@sioni-interactive/"+state)).catch(()=>{});
+  const reserve=()=>mark("on");
+  await reserve();
+  const heartbeat=setInterval(reserve,6000);
+  let result;
+  try {result=await inspectRecording(file,native,known);}
+  finally {clearInterval(heartbeat);void mark("off");}
+  // Persist the original and its analysis before reporting success for this import.
+  // Caching errors do not discard an otherwise usable generator draft.
+  try { if(backend.saveFolder){await archiveAnalysis(backend,file,source,result);sessionStorage.removeItem("sioni-analysis-archive-error");} }
+  catch(e) {
+    const message=String(e?.message||e);
+    try{sessionStorage.setItem("sioni-analysis-archive-error",message);}catch{}
+    window.dispatchEvent(new CustomEvent("sioni-analysis-archive-error",{detail:message}));
+  }
+  return result;
 }
 export function analysisDraft(previous,report,provider){
   const v=report.values,source=report.source||null,duration=Number(v.duration),prompt=referencePrompt(v,provider);

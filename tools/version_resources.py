@@ -18,12 +18,12 @@ def version_block(source, start=0):
     value = bytearray(source[value_at:value_end])
     if key in ("FileVersion", "ProductVersion"):
         assert value == "0.1.8\0".encode("utf-16le")
-        value = "0.1.21\0".encode("utf-16le")
+        value = "0.1.27\0".encode("utf-16le")
         units = len(value) // 2
     if key == "VS_VERSION_INFO":
         assert struct.unpack_from("<4I", value, 8) == (1, 8 << 16, 1, 8 << 16)
         for offset in (12, 20):
-            struct.pack_into("<I", value, offset, 21 << 16)
+            struct.pack_into("<I", value, offset, 27 << 16)
     result = bytearray(source[start:value_at])
     result.extend(value)
     cursor = align(value_end, 4)

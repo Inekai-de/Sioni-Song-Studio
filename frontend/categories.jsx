@@ -1,9 +1,12 @@
+import {audioFinishTools} from "./audio-finish.jsx";
 import {directionFields} from "../studio/frontend/musical-direction.ts";
 import {useDraftStorage} from "./draft-storage.js";
 import {foregroundTimes,prepareLyrics} from "./lyric-preparation.js";
 import {timedLyrics,stampControl} from "./timed-lyrics.jsx";
 export {parseLyricText,alignMarkedLines} from "./lyric-timeline.js";
 import {playbackPreferences} from "./playback-preferences.jsx";
+import {trainingTools} from "./training.jsx";
+import {captionButton} from "../studio/frontend/sioni/window-caption.jsx";
 import {modelLibraryTools} from "./model-library.jsx";
 import {libraryDisplay,transportButtons,bindTransport} from "./library-display.jsx";
 export {trackTime,folderWord,idleTitle} from "./library-display.jsx";
@@ -73,6 +76,7 @@ export function create(React, Dialog, backend, Slider) {
   const work=songTools(React,useWork);
   const Sync=lyricSession(React,Dialog,backend);
   const {Check,Bar,Lists} = libraryTools(React, Dialog);
+  const {FinishButton,Finish}=audioFinishTools(React,Dialog,backend);
   const Audition = auditionComponent(React, Dialog, backend);
   const Backup = backupDialog(React, Dialog, backend);
   const { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } = React;
@@ -109,7 +113,7 @@ export function create(React, Dialog, backend, Slider) {
     const [panel,setPanel] = useState(null);
     const owner = useRef(Symbol("audition"));
     function openPanel(next) {
-      if(next?.kind==="compare" || next?.kind==="sync") auditionOwner=owner.current;
+      if(next?.kind==="compare" || next?.kind==="sync" || next?.kind==="finish") auditionOwner=owner.current;
       else if(auditionOwner===owner.current) auditionOwner=undefined;
       setPanel(next);
     }
@@ -247,6 +251,7 @@ export function create(React, Dialog, backend, Slider) {
     }
     return {
       text, words, candidates, counts, selecting, chosen, chosenIds, checkAll, toggleSelecting, toggleId, startComparison,
+      openFinish(song){queue.current=null;player.engine?.current?.pause();openPanel({kind:"finish",song});},
       playlists, playlist, setListId, panel, openPanel, markers:data.markers, bySongRecord, title:songTitle, refreshLibrary, dataDir,
       production:productionWords(locale),locale,paintedRows,detail:details.get,openSync,showMore:()=>setLimit(n=>Math.min(n+PAGE_SIZE,visible.length)), ready: data.ready, ordered, byId, bySong: data.bySong, selected, visible, playable,
       clearCollection:()=>{setFilter(ALL);setListId("");}, setFilter, editor, setEditor, playRow, playSelection, active, playing: player.playing,
@@ -411,6 +416,7 @@ export function create(React, Dialog, backend, Slider) {
     const item=library.panel;
     const close=()=>library.openPanel(null);
     if(!item)return null;
+    if(item.kind==="finish")return <Finish key={item.song.id} song={item.song} library={library} close={close}/>;
     if(item.kind==="sync")return <Sync {...item} t={library.production} close={close}/>;
     if(item.kind==="compare")return <Audition library={library} ids={item.ids} close={close}/>;
     if(item.kind==="backup")return <Backup library={library} close={close}/>;
@@ -452,5 +458,5 @@ export function create(React, Dialog, backend, Slider) {
   }
   const prefs=playbackPreferences(React);
   const TimedLyrics=timedLyrics(React,work.useManual,prefs.lyricsFollow);
-  return {DirectionFields:directionFields(React),useDraftStorage:(key,draft)=>useDraftStorage(React,key,draft),PlayerArtwork,PlayerGenre,TimedLyrics,StampControl:stampControl(React),...prefs,...modelLibraryTools(React,backend,Dialog),...libraryDisplay(React),...transportButtons(React), ...durationTools(React,Slider), ...stableTools(React,backend,Slider,Dialog), ...analysisTools(React,backend), ...production, ...autoplayTools(React), ...art, ...voiceTools(React,Dialog,backend), useLibrary, Badge, Toolbar, CategoryManage, Search, Manager, Feedback, Bar, Check, More, Panel, words:productionWords, ...generators, ...work };
+  return {CaptionButton:captionButton(React),...trainingTools(React,backend),FinishButton,DirectionFields:directionFields(React),useDraftStorage:(key,draft)=>useDraftStorage(React,key,draft),PlayerArtwork,PlayerGenre,TimedLyrics,StampControl:stampControl(React),...prefs,...modelLibraryTools(React,backend,Dialog),...libraryDisplay(React),...transportButtons(React), ...durationTools(React,Slider), ...stableTools(React,backend,Slider,Dialog), ...analysisTools(React,backend), ...production, ...autoplayTools(React), ...art, ...voiceTools(React,Dialog,backend), useLibrary, Badge, Toolbar, CategoryManage, Search, Manager, Feedback, Bar, Check, More, Panel, words:productionWords, ...generators, ...work };
 }

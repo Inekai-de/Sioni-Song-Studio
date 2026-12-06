@@ -1,0 +1,98 @@
+--- a/src/vae-enc.h
++++ b/src/vae-enc.h
+@@ -7,6 +7,7 @@
+ 
+ #pragma once
+ #include "vae.h"
++#include "sioni-training-progress.h"
+ 
+ // Encoder block: 3xResUnit(in_ch) -> snake(in_ch) -> strided Conv1d(in_ch -> out_ch)
+ // Decoder block is the mirror: snake(in_ch) -> ConvT(in_ch -> out_ch) -> 3xResUnit(out_ch)
+@@ -305,9 +306,12 @@
+         audio_overlap /= 2;
+     }
+ 
++    sioni_training_progress("encode",0,T_audio);
+     // Short audio: encode directly
+     if (T_audio <= audio_chunk) {
+-        return vae_enc_encode(m, audio, T_audio, latent_out, max_T_latent);
++        int result = vae_enc_encode(m, audio, T_audio, latent_out, max_T_latent);
++        if (result >= 0) sioni_training_progress("encode",T_audio,T_audio);
++        return result;
+     }
+ 
+     int audio_stride = audio_chunk - 2 * audio_overlap;
+@@ -381,6 +385,7 @@
+         }
+ 
+         latent_write_pos += core_len;
++        sioni_training_progress("encode",core_end,T_audio);
+     }
+ 
+     fprintf(stderr, "[VAE-Enc] Tiled encode done: %d tiles -> T_latent=%d (%.2fs @ 48kHz)\n", num_steps,
+--- a/src/pipeline-understand.cpp
++++ b/src/pipeline-understand.cpp
+@@ -23,6 +23,7 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
++#include "sioni-training-progress.h"
+ #include <random>
+ #include <string>
+ #include <vector>
+@@ -153,6 +154,7 @@
+         int   max_T_lat = (src_len / 1920) + 64;
+         latents.assign((size_t) max_T_lat * 64, 0.0f);
+ 
++        sioni_training_progress("encoder_load");
+         VAEEncoder * vae_enc = store_require_vae_enc(ctx->store, ctx->vae_enc_key);
+         if (!vae_enc) {
+             fprintf(stderr, "[Understand-VAE] FATAL: store_require_vae_enc failed\n");
+@@ -185,6 +187,7 @@
+ 
+     // FSQ tokenize: latents [T_25Hz, 64] -> codes [T_5Hz].
+     // silence comes from the store's CPU cache of the DiT GGUF.
++    sioni_training_progress("tokenize");
+     const float * silence = store_silence(ctx->store, ctx->params.dit_path);
+     if (!silence) {
+         fprintf(stderr, "[Understand-Tok] FATAL: silence_latent unavailable\n");
+@@ -244,6 +247,7 @@
+     // Step 2: acquire the LM for prefill + autoregressive decode.
+     // BPE and FSM template come from the store's CPU-side accessors; the FSM
+     // must be copied before mutation since the template is shared.
++    sioni_training_progress("lm_load");
+     Qwen3LM * model = store_require_lm(ctx->store, ctx->lm_key);
+     if (!model) {
+         fprintf(stderr, "[Understand] FATAL: store_require_lm failed\n");
+@@ -292,6 +296,7 @@
+     std::vector<int> prompt = build_understand_prompt(*bpe, codes.data(), (int) codes.size());
+     fprintf(stderr, "[Understand-Prompt] %zu tokens (%zu codes + framing)\n", prompt.size(), codes.size());
+ 
++    sioni_training_progress("listen");
+     // Step 4: prefill
+     Timer              t_gen;
+     std::vector<float> logits(V);
+@@ -308,6 +313,7 @@
+     bool             past_think = false;
+     int              max_tokens = 4096;
+ 
++    sioni_training_progress("describe");
+     for (int step = 0; step < max_tokens; step++) {
+         if (cancel && cancel(cancel_data)) {
+             fprintf(stderr, "[Understand] Cancelled at step %d\n", step);
+@@ -342,6 +348,7 @@
+         }
+ 
+         gen_tokens.push_back(tok);
++        if (gen_tokens.size()%8 == 0) sioni_training_progress("describe",gen_tokens.size());
+ 
+         // Next token forward
+         qw3lm_forward(model, &tok, 1, 0, logits.data());
+@@ -350,6 +357,7 @@
+     fprintf(stderr, "[Understand-Decode] %zu tokens, %.0fms (%.1f tok/s)\n", gen_tokens.size(), t_gen.ms(),
+             (float) gen_tokens.size() / (t_gen.ms() / 1000.0f));
+ 
++    sioni_training_progress("analysis_save");
+     // Step 6: decode tokens to text, parse CoT metadata + lyrics
+     std::string text   = bpe_decode(*bpe, gen_tokens);
+     AcePrompt   parsed = {};

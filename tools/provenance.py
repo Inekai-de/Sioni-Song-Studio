@@ -37,7 +37,7 @@ def integrate_provenance(base,once,component):
     base=base[:idx]+component("Source","source:e.params.analysis_source,song:e,library:category")+","+base[idx:]
     tag='H=category.detail(category.visible.find(e=>e.id===m)??category.visible[0]);return'
     base=once(base,tag,tag.replace(';return',';category.focusOriginal=item=>{category.clearCollection();n("");x(false);y(item.title||item.caption||"");h(item.id);};return'))
-    base=once(base,'let i=await d.mutateAsync(e);','let i=await SioniGenreFeature.inspectFile(C,e,()=>d.mutateAsync(e),source);')
+    base=once(base,'let i=await d.mutateAsync(e);','let i=await SioniGenreFeature.inspectFile(C,e,()=>d.mutateAsync(e),source||SioniGenreFeature.provenance(e,n,source));')
     base=once(base,'onAnalysis:(e,t,source)=>L({values:e,microphone:t,source,revision:++ce.current})','onAnalysis:(e,t,source)=>L(SioniGenreFeature.shareAnalysis({values:e,microphone:t,source:{...source,method:e._sioni_basis},revision:++ce.current}))')
     base=once(base,'o&&g&&re.current!==o.revision&&','o&&g&&re.current!==o.revision&&SioniGenreFeature.takeAnalysis(o,"ace-step")&&')
     base=once(base,'h(e=>({...Qs(e,o.values,!!o.microphone),analysis_source:o.source||null}))','h(e=>{const parsed=Qs(e,o.values,!!o.microphone),shared=SioniGenreFeature.analysisDraft(e,o,"ace-step");return {...parsed,...shared,bpm:parsed.bpm,lyrics:e.lyrics,style:parsed.style,instrumental:o.values._sioni_basis==="signal"?e.instrumental:parsed.instrumental};})')

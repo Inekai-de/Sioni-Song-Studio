@@ -60,7 +60,7 @@ def integrate(root, frontend):
     # Stop alignment promptly if the song changes while a long text is being processed.
     begin=base.index("function Ms(e,t){")
     end=base.index("function Ns(",begin)
-    worker='()=>new Worker(new URL(`/assets/lyric-align.worker-B36UrGBb.js?v=0121`,import.meta.url),{type:"module"})'
+    worker='()=>new Worker(new URL(`/assets/lyric-align.worker-B36UrGBb.js?v=0127`,import.meta.url),{type:"module"})'
     base=base[:begin]+('function Ms(e,t,signal,classic=false){signal.throwIfAborted();return e.length*t.length<2e4||typeof Worker==="undefined"'
         '?Promise.resolve(classic?os(e,t):SioniGenreFeature.alignMarkedLines(e,t)):SioniGenreFeature.alignInWorker(e,t,signal,'+worker+',classic)}')+base[end:]
     base=once(base,"Ms(a,await SioniGenreFeature.lyricTimes(e,t,C))","Ms(a,await SioniGenreFeature.lyricTimes(e,t,C),t)")
@@ -141,14 +141,14 @@ def integrate(root, frontend):
     anchor="e.audio_missing&&g&&(0,G.jsx)(\u0060div\u0060,{className:\u0060inspector-actions\u0060"
     base=once(base,anchor,"(0,G.jsx)(sioniGenres.FullVersion,{song:e,locale:category.locale,admission:admission},e.id),"+anchor)
     base=once(base,"function $s({song:e,category,onDownload:t}){let{t:n}=l()", "function $s({song:e,category,onDownload:t}){let admission=oc(),liveData=Y({queryKey:Z.progress,queryFn:async()=>({}),enabled:!1,subscribed:e?.status===\x27running\x27,select:all=>e?all[e.id]:undefined}).data,{t:n}=l()")
-    base=once(base,"e.params.prompt&&(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(\u0060h3\u0060",component("RunTimes","song:e,locale:category.locale,progress:liveData")+",e.params.prompt&&(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(\u0060h3\u0060")
+    base=once(base,"e.params.prompt&&(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(\u0060h3\u0060",component("FinishButton","song:e,library:category")+","+component("RunTimes","song:e,locale:category.locale,progress:liveData")+",e.params.prompt&&(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(\u0060h3\u0060")
     anchor="children:j?sc(j,p):e.message||\u00600:00\u0060}),j?.total_steps"
     base=once(base,anchor,"children:j?sc(j,p):e.message||\u00600:00\u0060}),"+component("RunTimes","song:e,locale:category.locale,progress:j,mini:!0")+",j?.total_steps")
     before="m=e=>t.setQueryData(Z.progress,t=>(t?.[e.job_id]?.sequence??-1)>=e.sequence?t:{...t,[e.job_id]:e})"
     base=once(base,before,"m=e=>{SioniGenreFeature.captureProgress(e,C,t.getQueryData(Z.bootstrap)?.hardware,t.getQueryData(Z.health));return "+before[5:]+"}")
     base=once(base,"n?.running&&(n.progress&&m(n.progress),","n?.running&&(n.progress&&m(n.progress),SioniGenreFeature.captureQueue(n,C),")
-    base=once(base,"\u00600.1.8\u0060","\u00600.1.21\u0060")
-    base=base.replace("import("+chr(96)+"./StudioHelp-mIP-TTBF.js"+chr(96)+")","import("+chr(96)+"./StudioHelp-mIP-TTBF.js?v=0121"+chr(96)+")")
+    base=once(base,"\u00600.1.8\u0060","\u00600.1.27\u0060")
+    base=base.replace("import("+chr(96)+"./StudioHelp-mIP-TTBF.js"+chr(96)+")","import("+chr(96)+"./StudioHelp-mIP-TTBF.js?v=0127"+chr(96)+")")
     # Both original generator forms use the same duration control and submit the displayed plan.
     base=once(base,"function fullRequest(){let t=m.prompt.trim()", "const lengthPlan=sioniGenres.useLength({...m,instrumental:P},'ace-step',10,600,iLocale);function fullRequest(){let t=m.prompt.trim()")
     base=once(base,'keep_caption:!0,duration:m.duration,bpm:m.bpm','keep_caption:!0,...lengthPlan.request,bpm:m.bpm')
@@ -171,10 +171,13 @@ def integrate(root, frontend):
     end=base.index("async function Ps(",start)
     base=base[:start]+('function Ns({song:e,text:t}){const {t:n,language:locale}=l(),r=As(),busy=Y({...No(),select:e=>e.queued>0||e.running.length>0});return '+component("TimedLyrics","song:e,text:t,locale,t:n,clock:r.clock,playingId:r.song?.id,query:Y,queueBusy:busy.data,parse:is,align:Ms,classicTimeline:ls,recordedDuration:Ss(e),getTimes:(song,signal)=>SioniGenreFeature.lyricTimes(song,signal,C)")+'}')+base[end:]
     base=once(base,'(0,G.jsxs)(`h3`,{children:[(0,G.jsx)(ee,{}),n(`lyrics`)]}),(0,G.jsx)(Ns,','(0,G.jsxs)(`h3`,{className:"sioni-lyrics-heading",children:[(0,G.jsx)(ee,{}),n(`lyrics`),'+component("StampControl","locale:category.locale")+']}),(0,G.jsx)(Ns,')
-    (target/"assets/lyric-align.worker-B36UrGBb.js").write_text(classic_worker+"\nself.sioniClassicMatch=os;\n"+(frontend/"lyric-worker.bundle.js").read_text())
+    align_script=classic_worker+"\nself.sioniClassicMatch=os;\n"+(frontend/"lyric-worker.bundle.js").read_text()
+    finish_script=(frontend/"finish-worker.bundle.js").read_text()
+    (target/"assets/lyric-align.worker-B36UrGBb.js").write_text(
+        "if(new URL(self.location.href).searchParams.has('finishAudio')){\n"+finish_script+"\n}else{\n"+align_script+"\n}")
     help_style="StudioHelp-CwSWAUYF.css"
     palette=(frontend.parent/"studio/frontend/sioni/palette.css").read_text()
-    base=once(base,help_style,help_style+"?v=0121")
+    base=once(base,help_style,help_style+"?v=0127")
     (target/"assets"/help_style).write_text(palette+"\n"+(frontend/"help.css").read_text())
     entry.write_text(base+"\n"+(frontend/"categories.bundle.js").read_text()+"\nvar sioniGenres=SioniGenreFeature.create(W,A,Object.assign(Object.create(C),{coverStore:Xo}),xc);\n")
     help_name="StudioHelp-mIP-TTBF.js"
@@ -196,14 +199,14 @@ def integrate(root, frontend):
     guide_text = guide_text[:phone] + guide_text[next_topic:]
     guide.write_text(guide_text)
     help_entry=target/"assets/help-ChbZNBzD.js"
-    help_entry.write_text(help_entry.read_text().replace(help_name,help_name+"?v=0121"))
+    help_entry.write_text(help_entry.read_text().replace(help_name,help_name+"?v=0127"))
     help_page=target/"help.html"
-    help_page.write_text(help_page.read_text().replace(help_style,help_style+"?v=0121").replace("help-ChbZNBzD.js","help-ChbZNBzD.js?v=0121").replace(help_name,help_name+"?v=0121"))
+    help_page.write_text(help_page.read_text().replace(help_style,help_style+"?v=0127").replace("help-ChbZNBzD.js","help-ChbZNBzD.js?v=0127").replace(help_name,help_name+"?v=0127"))
     css=target/CSS
     # The toolbar contains the modal in the DOM. Only its direct controls are icon buttons.
     original_css = once(css.read_text(), ".cover-tools .sek{", ".cover-tools > .sek{")
     original_css = once(original_css, ".song{grid-template-columns:auto minmax(0,1fr)!important}", ".song{grid-template-columns:auto minmax(0,1fr)}")
-    css.write_text(original_css+"\n"+palette+"\n"+(frontend/"production.css").read_text())
+    css.write_text("\n".join((original_css,palette,(frontend/"production.css").read_text(),(frontend/"training.css").read_text(),(frontend.parent/"studio/frontend/sioni/window-caption.css").read_text())))
     for name in ("index.html",LOADER,MAIN):
         file=target/name
-        file.write_text(file.read_text().replace("?v=018","?v=0121"))
+        file.write_text(file.read_text().replace("?v=018","?v=0127"))
