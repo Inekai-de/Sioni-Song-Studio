@@ -311,6 +311,7 @@ fn service(root: &Path, engine: &Path, device: &str, testing: bool) -> R<()> {
     let mut files = Value::Null;
     let mut files_checked = Instant::now();
     let mut ui_path = PathBuf::new();
+    let mut updater = crate::updates::Bridge::new(root);
     let mut refreshed = Instant::now() - Duration::from_secs(10);
     let mut running = true;
     let mut use_it = true;
@@ -403,6 +404,9 @@ fn service(root: &Path, engine: &Path, device: &str, testing: bool) -> R<()> {
                 }
                 ui_path = folder;
                 prior_status.clear();
+            }
+            if !ui_path.as_os_str().is_empty() {
+                let _ = updater.poll(&mut db, &ui_path);
             }
             last_cfg = Some(cfg);
         }

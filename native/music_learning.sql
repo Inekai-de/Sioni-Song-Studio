@@ -40,3 +40,16 @@ BEGIN
   SELECT RAISE(IGNORE);
 END;
 CREATE TABLE IF NOT EXISTS sioni_learning_drafts(id TEXT PRIMARY KEY, source TEXT NOT NULL, facts TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS sioni_update_actions(
+  id TEXT PRIMARY KEY, action TEXT NOT NULL, issued INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER IF NOT EXISTS sioni_updates_submit BEFORE INSERT ON folders
+WHEN NEW.id GLOB '@sioni-update/*'
+BEGIN
+  SELECT CASE WHEN length(NEW.name)!=36 OR substr(NEW.id,15) NOT IN
+    ('check','download','cancel','install','auto-on','auto-off')
+    THEN RAISE(ABORT,'invalid_update_action') END;
+  INSERT OR IGNORE INTO sioni_update_actions(id,action) VALUES(NEW.name,substr(NEW.id,15));
+  SELECT RAISE(IGNORE);
+END;

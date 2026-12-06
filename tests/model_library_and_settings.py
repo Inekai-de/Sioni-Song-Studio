@@ -21,11 +21,11 @@ native.invoke=async(n,a={})=>{if(n==='save_folder'&&a.id.startsWith('@sioni-prod
 '''
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as work:
     ctx,p=ui.open_session(pw,Path(work));p.set_viewport_size({'width':1672,'height':941})
-    p.locator('#btnSettings').click();dlg=p.locator('#settingsDlg[open]');expect(dlg).to_be_visible()
+    p.locator('#btnSettings').click();dlg=p.locator('#settingsWorkspace');expect(dlg).to_be_visible()
     assert 'Handy-Zugriff' not in dlg.inner_text()
-    dlg.get_by_role('button',name='Wiedergabe',exact=True).click();follow=dlg.get_by_role('switch',name='Songtext automatisch scrollen');spin=dlg.get_by_role('switch',name='Schallplatte drehen');auto=dlg.get_by_role('switch',name='Autoplay')
-    expect(follow).to_be_checked();spin.uncheck();follow.uncheck();auto.check();dlg.get_by_role('button',name='Abbrechen',exact=True).click()
-    p.locator('#btnSettings').click();dlg.get_by_role('button',name='Wiedergabe',exact=True).click();expect(spin).to_be_checked();expect(auto).not_to_be_checked();spin.uncheck();follow.uncheck();auto.check();dlg.locator('button[type=submit]').click();expect(dlg).to_have_count(0)
+    dlg.get_by_role('tab',name='Wiedergabe',exact=True).click();follow=dlg.get_by_role('switch',name='Songtext automatisch scrollen');spin=dlg.get_by_role('switch',name='Schallplatte drehen');auto=dlg.get_by_role('switch',name='Autoplay')
+    expect(follow).to_be_checked();spin.uncheck();follow.uncheck();auto.check();dlg.get_by_role('button',name='Verwerfen',exact=True).click()
+    dlg.get_by_role('tab',name='Wiedergabe',exact=True).click();expect(spin).to_be_checked();expect(auto).not_to_be_checked();spin.uncheck();follow.uncheck();auto.check();dlg.locator('button[type=submit]').click();expect(dlg.get_by_text('Änderungen gespeichert.',exact=True)).to_be_visible()
     expect(p.locator('#player [role=switch]')).to_have_attribute('aria-checked','true');assert p.locator('html').get_attribute('data-record-motion')=='off'
     p.get_by_role('button',name='Modelle & Geräte',exact=True).click();mgr=p.locator('.sioni-model-library');expect(mgr.locator('.model-memory')).to_contain_text('Stable Audio 3 Small Music Q8',timeout=9000)
     expect(mgr.get_by_role('button',name='Löschen',exact=True).first).to_be_visible();search=mgr.get_by_role('searchbox');search.fill('medium');row=lambda name:mgr.locator('article').filter(has=p.get_by_text(name,exact=True))
@@ -40,6 +40,12 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as work:
     assert abs(rect('#volRange')['x']-1478)<5 and abs(rect('#waveform')['width']-625)<5
     assert p.locator('.sioni-transport').evaluate("e=>getComputedStyle(e).borderLeftWidth==='1px'&&getComputedStyle(e).borderRightWidth==='1px'")
     assert p.locator('.studio-nav-utilities').evaluate("e=>getComputedStyle(e,'::before').height==='1px'")
+    p.locator('#btnSettings').click()
+    play=p.locator('#player #playBtn')
+    expect(play.locator('svg.lucide-pause')).to_be_visible()
+    play.click();expect(play.locator('svg.lucide-play')).to_be_visible()
+    play.click();expect(play.locator('svg.lucide-pause')).to_be_visible()
+    p.get_by_role('button',name='Musikgenerator',exact=True).click()
     for w in [940,760,420]:
         p.set_viewport_size({'width':w,'height':800});assert p.locator('#player').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),w
     assert not ui.errors,ui.errors;ctx.close()

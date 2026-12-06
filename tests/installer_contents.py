@@ -28,7 +28,9 @@ with tempfile.TemporaryDirectory() as temp:
     assert b".sioni-training .training-state" in css and b"progress:indeterminate" in css
     assert all(token in js for token in (b"training-current-line", b"Gesamtfortschritt", b"Modelltraining", b"profile_bound", b"training-location", b"windowMaximize"))
     assert b"Sioni Window Caption" in css and b"--library-control-height" in css
-    assert b"0.1.27" in js
+    assert b"0.1.29" in js and b"settingsWorkspace" in js and b".sw-workspace" in css
+    assert b"@sioni-update/" in js and b"rabbitfiremediacreation/music-generator-desktop" not in js
+    assert b"Inekai-de/Sioni-Song-Studio" in js
 
     assert b"Stable Audio" in (folder/"README.md").read_bytes()
 with installer.open("rb") as file, mmap.mmap(file.fileno(),0,access=mmap.ACCESS_READ) as data:

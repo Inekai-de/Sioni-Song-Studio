@@ -37,7 +37,7 @@ const en = {
 };
 export const trainingCopy = locale => locale === 'de' ? de : en;
 
-function modelName(file) {
+export function modelName(file) {
   if (!file) return '';
   const name = file.split(/[\\/]/).pop().replace(/\.gguf$/i, '');
   const language = /^acestep-5hz-lm-(.+)$/i.exec(name);

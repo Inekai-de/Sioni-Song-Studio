@@ -23,8 +23,9 @@ export function playbackPreferences(React){
     function commit(){
       if(draft.autoplay!==initial.autoplay)setAutoplay(draft.autoplay);
       if(draft.spin!==initial.spin||draft.follow!==initial.follow){localStorage.setItem(prefKey,JSON.stringify({spin:draft.spin,follow:draft.follow}));apply();}
+      reset(draft);
     }
-    return {draft,set,commit,dirty:['autoplay','spin','follow'].some(k=>initial[k]!==draft[k])};
+    return {draft,set,commit,revert:()=>set(initial),dirty:['autoplay','spin','follow'].some(k=>initial[k]!==draft[k])};
   }
   function PlaybackSettings({options}){
     const t=lang();return <div className="sioni-playback-settings">{['autoplay','spin','follow'].map((key,i)=><label className="sioni-pref-row" key={key}>

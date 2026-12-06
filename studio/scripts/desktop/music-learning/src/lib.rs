@@ -4,6 +4,7 @@ mod history;
 mod process_job;
 mod progress;
 mod session;
+mod updates;
 mod worker;
 #[cfg(windows)]
 #[no_mangle]

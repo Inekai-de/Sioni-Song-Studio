@@ -179,6 +179,12 @@ export function productionTools(React, Dialog, backend, Artwork) {
     pendingPreference=pendingPreference.then(next,next);
     return pendingPreference;
   }
+  async function setAutomaticCovers(on) {
+    const since = on ? autoSince() || new Date().toISOString() : "";
+    await saveAutomatic(since);
+    if (since) localStorage.setItem(autoKey,since); else localStorage.removeItem(autoKey);
+    window.dispatchEvent(new Event("sioni-cover-preference"));
+  }
   function useAutomatic() {
     useEffect(()=>{
       let live=true;
@@ -216,6 +222,7 @@ export function productionTools(React, Dialog, backend, Artwork) {
       [installed, setInstalled] = useState(null);
     const launcher = useRef(null), control = useRef(null),
       mounted = useRef(true);
+    useEffect(()=>{const sync=()=>setAuto(!!autoSince());window.addEventListener("sioni-cover-preference",sync);return()=>window.removeEventListener("sioni-cover-preference",sync);},[]);
     useEffect(() => {
       mounted.current = true;
       return () => {
@@ -364,11 +371,10 @@ export function productionTools(React, Dialog, backend, Artwork) {
                     checked={auto}
                     disabled={busy || (!installed && !auto)}
                     onChange={async(e) => {
-                      const on=e.target.checked, since=on?new Date().toISOString():"";
+                      const on=e.target.checked;
                       setBusy(true);setError("");
                       try{
-                        await saveAutomatic(since);
-                        if(on)localStorage.setItem(autoKey,since);else localStorage.removeItem(autoKey);
+                        await setAutomaticCovers(on);
                         setAuto(on);
                       }catch(err){setError(err.message||String(err));}
                       finally{setBusy(false);}
@@ -413,5 +419,5 @@ export function productionTools(React, Dialog, backend, Artwork) {
       </>
     );
   }
-  return { ...inlineStudio(React,Dialog,backend,send,words), Tools, useAutomatic };
+  return { ...inlineStudio(React,Dialog,backend,send,words), Tools, useAutomatic, setAutomaticCovers, automaticCovers:()=>!!autoSince() };
 }

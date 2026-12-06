@@ -1,14 +1,14 @@
-#studio .wrap[data-page="training"] .studio-content {
+#studio .wrap:is([data-page="training"], [data-page="settings"]) .studio-content {
   display: block; min-width: 0; min-height: 0; overflow: auto; scrollbar-gutter: stable;
 }
-#studio .sioni-training {
+#studio .studio-workspace-page {
   --training-surface: color-mix(in srgb, var(--bg) 67%, var(--panel));
   --training-rule: color-mix(in srgb, var(--border) 80%, var(--text) 10%);
   width: min(100%, 1130px); min-width: 0; margin: 0 auto; padding: 20px clamp(15px, 2.3vw, 35px) 27px;
   box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1fr); gap: 12px;
   align-content: start; color: var(--text); text-align: start;
 }
-.sioni-training .training-title h2 { margin: 0 0 1px; font-size: 23px; font-weight: 650; line-height: 1.35; }
+.studio-workspace-page .studio-page-title { margin: 0 0 1px; font-size: 23px; font-weight: 650; line-height: 1.35; }
 .sioni-training .training-card { min-width: 0; padding: 14px 17px; border: 1px solid var(--training-rule); border-radius: 6px; background: var(--training-surface); }
 .sioni-training .training-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; }
 .sioni-training .training-card-head h3 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 650; color: var(--text); text-transform: none; letter-spacing: normal; }

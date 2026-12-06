@@ -1,8 +1,18 @@
-# Sioni Song Studio 0.1.27
+# Sioni Song Studio 0.1.29
 
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows-Installer 0.1.27 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.27/Sioni-Song-Studio-0.1.27-Setup-Windows-x64.exe) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+[Windows-Installer 0.1.29 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.29/Sioni-Song-Studio-0.1.29-Setup-Windows-x64.exe) · [Vollständiges Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.29/Sioni-Song-Studio-0.1.29-Projekt.zip) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
+## Neu in 0.1.29
+
+Die Einstellungen haben sieben Reiter und eine Suche, die direkt zum passenden Feld springt. Beim Wechsel zum Modelltraining, zur Bibliothek oder zu den Einstellungen behalten Menü, Titelleiste und Player ihre Position. Unter **Musikerstellung** stehen das gewählte Klangmodell, bei ACE das Musik-Sprachmodell und die erkannte Grafikkarte neben den Optionen.
+
+![Musikerstellung mit Cover-Schalter, CPU-Einstellungen und aktiver Modellkonfiguration](docs/screenshots/einstellungen-musikerstellung.webp)
+
+Unter **Über & Updates** kannst du nach einem neuen Sioni-Release suchen. Auf Wunsch prüft das Studio beim Start höchstens einmal am Tag. Es zeigt die Versionshinweise an und prüft die Größe und die SHA-256-Prüfsumme des Windows-Installers vor dem Start.
+
+[Ansicht „Über & Updates“ vor der Veröffentlichung von 0.1.29](docs/screenshots/einstellungen-updates.webp)
 
 ## Neu in 0.1.27 · Lokales Modelltraining
 
@@ -52,7 +62,7 @@ Die reguläre ACE-Pegelanpassung bringt normale Aufnahmen auf eine Sample-Spitze
 
 ![Sioni-Handbuch mit Kapitelauswahl, Suche und geöffnetem Abschnitt zur Songerstellung](docs/screenshots/handbuch.webp)
 
-Die Screenshots zeigen die Programmoberfläche von Version 0.1.20 mit Demo-Aufnahmen.
+Die Aufnahmen von Musikgenerator, Mixer und Handbuch zeigen Version 0.1.20 mit Demo-Aufnahmen.
 
 ## Windows-Download und Quellstand
 

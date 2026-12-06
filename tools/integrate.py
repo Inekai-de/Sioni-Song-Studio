@@ -60,7 +60,7 @@ def integrate(root, frontend):
     # Stop alignment promptly if the song changes while a long text is being processed.
     begin=base.index("function Ms(e,t){")
     end=base.index("function Ns(",begin)
-    worker='()=>new Worker(new URL(`/assets/lyric-align.worker-B36UrGBb.js?v=0127`,import.meta.url),{type:"module"})'
+    worker='()=>new Worker(new URL(`/assets/lyric-align.worker-B36UrGBb.js?v=0129`,import.meta.url),{type:"module"})'
     base=base[:begin]+('function Ms(e,t,signal,classic=false){signal.throwIfAborted();return e.length*t.length<2e4||typeof Worker==="undefined"'
         '?Promise.resolve(classic?os(e,t):SioniGenreFeature.alignMarkedLines(e,t)):SioniGenreFeature.alignInWorker(e,t,signal,'+worker+',classic)}')+base[end:]
     base=once(base,"Ms(a,await SioniGenreFeature.lyricTimes(e,t,C))","Ms(a,await SioniGenreFeature.lyricTimes(e,t,C),t)")
@@ -147,8 +147,8 @@ def integrate(root, frontend):
     before="m=e=>t.setQueryData(Z.progress,t=>(t?.[e.job_id]?.sequence??-1)>=e.sequence?t:{...t,[e.job_id]:e})"
     base=once(base,before,"m=e=>{SioniGenreFeature.captureProgress(e,C,t.getQueryData(Z.bootstrap)?.hardware,t.getQueryData(Z.health));return "+before[5:]+"}")
     base=once(base,"n?.running&&(n.progress&&m(n.progress),","n?.running&&(n.progress&&m(n.progress),SioniGenreFeature.captureQueue(n,C),")
-    base=once(base,"\u00600.1.8\u0060","\u00600.1.27\u0060")
-    base=base.replace("import("+chr(96)+"./StudioHelp-mIP-TTBF.js"+chr(96)+")","import("+chr(96)+"./StudioHelp-mIP-TTBF.js?v=0127"+chr(96)+")")
+    base=once(base,"\u00600.1.8\u0060","\u00600.1.29\u0060")
+    base=base.replace("import("+chr(96)+"./StudioHelp-mIP-TTBF.js"+chr(96)+")","import("+chr(96)+"./StudioHelp-mIP-TTBF.js?v=0129"+chr(96)+")")
     # Both original generator forms use the same duration control and submit the displayed plan.
     base=once(base,"function fullRequest(){let t=m.prompt.trim()", "const lengthPlan=sioniGenres.useLength({...m,instrumental:P},'ace-step',10,600,iLocale);function fullRequest(){let t=m.prompt.trim()")
     base=once(base,'keep_caption:!0,duration:m.duration,bpm:m.bpm','keep_caption:!0,...lengthPlan.request,bpm:m.bpm')
@@ -177,7 +177,7 @@ def integrate(root, frontend):
         "if(new URL(self.location.href).searchParams.has('finishAudio')){\n"+finish_script+"\n}else{\n"+align_script+"\n}")
     help_style="StudioHelp-CwSWAUYF.css"
     palette=(frontend.parent/"studio/frontend/sioni/palette.css").read_text()
-    base=once(base,help_style,help_style+"?v=0127")
+    base=once(base,help_style,help_style+"?v=0129")
     (target/"assets"/help_style).write_text(palette+"\n"+(frontend/"help.css").read_text())
     entry.write_text(base+"\n"+(frontend/"categories.bundle.js").read_text()+"\nvar sioniGenres=SioniGenreFeature.create(W,A,Object.assign(Object.create(C),{coverStore:Xo}),xc);\n")
     help_name="StudioHelp-mIP-TTBF.js"
@@ -199,14 +199,14 @@ def integrate(root, frontend):
     guide_text = guide_text[:phone] + guide_text[next_topic:]
     guide.write_text(guide_text)
     help_entry=target/"assets/help-ChbZNBzD.js"
-    help_entry.write_text(help_entry.read_text().replace(help_name,help_name+"?v=0127"))
+    help_entry.write_text(help_entry.read_text().replace(help_name,help_name+"?v=0129"))
     help_page=target/"help.html"
-    help_page.write_text(help_page.read_text().replace(help_style,help_style+"?v=0127").replace("help-ChbZNBzD.js","help-ChbZNBzD.js?v=0127").replace(help_name,help_name+"?v=0127"))
+    help_page.write_text(help_page.read_text().replace(help_style,help_style+"?v=0129").replace("help-ChbZNBzD.js","help-ChbZNBzD.js?v=0129").replace(help_name,help_name+"?v=0129"))
     css=target/CSS
     # The toolbar contains the modal in the DOM. Only its direct controls are icon buttons.
     original_css = once(css.read_text(), ".cover-tools .sek{", ".cover-tools > .sek{")
     original_css = once(original_css, ".song{grid-template-columns:auto minmax(0,1fr)!important}", ".song{grid-template-columns:auto minmax(0,1fr)}")
-    css.write_text("\n".join((original_css,palette,(frontend/"production.css").read_text(),(frontend/"training.css").read_text(),(frontend.parent/"studio/frontend/sioni/window-caption.css").read_text())))
+    css.write_text("\n".join((original_css,palette,(frontend/"production.css").read_text(),(frontend/"training.css").read_text(),(frontend/"settings-workspace.css").read_text(),(frontend.parent/"studio/frontend/sioni/window-caption.css").read_text())))
     for name in ("index.html",LOADER,MAIN):
         file=target/name
-        file.write_text(file.read_text().replace("?v=018","?v=0127"))
+        file.write_text(file.read_text().replace("?v=018","?v=0129"))

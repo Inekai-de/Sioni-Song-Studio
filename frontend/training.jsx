@@ -98,8 +98,8 @@ export function trainingTools(React, backend) {
     }
     const stale = offline || staleStatus(status);
     const canControl = status && !offline && !pending;
-    return <section className="sioni-training" aria-labelledby="training-title">
-      <header className="training-title"><h2 id="training-title">{words.title}</h2></header>
+    return <section className="sioni-training studio-workspace-page" aria-labelledby="training-title">
+      <header className="training-title"><h2 id="training-title" className="studio-page-title">{words.title}</h2></header>
       <ModelInfo status={status} selection={selection} engine={engine} engineName={engineName}
         unconfirmed={stale} words={words} onModels={onModels}/>
       <section className="training-card" aria-labelledby="training-progress">

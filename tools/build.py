@@ -1,4 +1,4 @@
-"""Reproduce the 0.1.27 release from its verified base installer on Linux x64."""
+"""Reproduce the 0.1.29 release from its verified base installer on Linux x64."""
 import argparse
 import hashlib
 import lzma
