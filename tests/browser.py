@@ -18,8 +18,9 @@ init = "window.testModels=" + (HERE/"fixtures/models.json").read_text() + ";\n" 
 errors = []
 
 
-def open_session(browser, profile, configure=None):
+def open_session(browser, profile, configure=None, *, show_scrollbars=False):
     ctx = browser.chromium.launch_persistent_context(str(profile), executable_path=args.chrome,
+        ignore_default_args=["--hide-scrollbars"] if show_scrollbars else [],
         args=["--no-sandbox","--autoplay-policy=no-user-gesture-required","--disable-dev-shm-usage"],
         viewport={"width": 2048, "height": 1105}, locale="de-DE", headless=True)
     def respond(route):

@@ -1,4 +1,10 @@
 const words={
+ displayView:["Affichage","Vista","Vista","Vista"],waveform:["Forme d’onde","Forma de onda","Forma d’onda","Forma de onda"],
+ waterfall:["Cascade","Cascada","Cascata","Cascata"],spectrum:["Spectre de fréquences","Espectro de frecuencias","Spettro di frequenza","Espetro de frequências"],
+ stereo:["Image stéréo","Imagen estéreo","Immagine stereo","Imagem estéreo"],peakFrequency:["Fréquence de crête","Frecuencia de pico","Frequenza di picco","Frequência de pico"],
+ correlation:["Corrélation de phase","Correlación de fase","Correlazione di fase","Correlação de fase"],
+ monitorStart:["Lancez la lecture pour analyser le master.","Inicia la reproducción para analizar el máster.","Avvia la riproduzione per analizzare il master.","Inicia a reprodução para analisar o master."],
+ frozen:["En pause","En pausa","In pausa","Em pausa"],
  title:["Studio musical","Estudio musical","Studio musicale","Estúdio musical"], projects:["Projets","Proyectos","Progetti","Projetos"],
  untitled:["Nouveau projet","Nuevo proyecto","Nuovo progetto","Novo projeto"],newProject:["Créer un projet","Crear proyecto","Crea progetto","Criar projeto"],
  rename:["Nom du projet","Nombre del proyecto","Nome progetto","Nome do projeto"],openFile:["Ouvrir un projet","Abrir archivo de proyecto","Apri file di progetto","Abrir ficheiro de projeto"],

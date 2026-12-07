@@ -28,7 +28,7 @@ export function timelineTools(React) {
     },[source,clip.offset,clip.length,clip.inStart,clip.inEnd,clip.outStart,clip.outEnd]);
     return <canvas ref={node} aria-hidden="true"/>;
   }
-  function Timeline({p,t,span,zoom,cursor,seek,selection,select,move,grid,changeTrack,onFiles,loop,loopOn}){
+  function Timeline({hidden,p,t,span,zoom,cursor,seek,selection,select,move,grid,changeTrack,onFiles,loop,loopOn}){
     const [drag,setDrag]=useState(null),dragRef=useRef(null),ruler=useRef(null);
     const [rulerWidth,setRulerWidth]=useState(0);
     useEffect(()=>{
@@ -63,15 +63,14 @@ export function timelineTools(React) {
     const minSeconds=span/RATE/Math.max(1,rulerWidth/88);
     const interval=tickOptions.find(step=>step>=minSeconds)||Math.ceil(minSeconds);
     const ticks=Array.from({length:Math.ceil(span/(interval*RATE))},(_,i)=>i*interval*RATE);
-    const lineStyle={left:"var(--mt-playhead, 0%)"};
-    return <div className="mt-timeline" style={{"--mt-rows":Math.max(1,p.tracks.length)}} onDragOver={e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault();}} onDrop={e=>{if(e.dataTransfer.files.length){e.preventDefault();onFiles([...e.dataTransfer.files]);}}}>
+    return <div className="mt-timeline" hidden={hidden} data-zoomed={zoom>1||undefined} style={{"--mt-rows":Math.max(1,p.tracks.length)}} onDragOver={e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault();}} onDrop={e=>{if(e.dataTransfer.files.length){e.preventDefault();onFiles([...e.dataTransfer.files]);}}}>
       <div className="mt-sheet" style={{width:(100*zoom)+"%"}}>
         <div className="mt-lane mt-ruler"><div className="mt-lane-name">{t.tracks}<small>{p.tracks.length}</small></div>
           <div ref={ruler} className="mt-ruler-scale" role="slider" tabIndex="0" aria-label={t.head} aria-valuemin={0} aria-valuemax={Math.ceil(span/RATE)} aria-valuenow={cursor/RATE}
             aria-valuetext={clock(cursor,true)} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);seek(position(e,e.currentTarget));}}
             onPointerMove={e=>{if(e.buttons===1&&e.currentTarget.hasPointerCapture(e.pointerId))seek(position(e,e.currentTarget));}}
             onKeyDown={e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();seek(e.key==="Home"?0:e.key==="End"?span:clamp(cursor+(e.key==="ArrowLeft"?-1:1)*(grid?Math.round(RATE*60/p.bpm):Math.round(RATE/10)),0,span));}}}>
-          {ticks.map(f=><span key={f} style={{left:(100*f/span)+"%"}}>{clock(f,interval<1)}</span>)}<i className="mt-needle" style={lineStyle}/></div></div>
+          {ticks.map(f=><span key={f} style={{left:(100*f/span)+"%"}}>{clock(f,interval<1)}</span>)}<i className="mt-needle"/></div></div>
         {p.tracks.map((tr,i)=><div className="mt-lane" key={tr.id} style={{"--lane-color":colorFor(i)}}>
           <div className="mt-lane-name"><strong title={tr.name}>{tr.name}</strong><div>
             <button type="button" title={t.mute} aria-label={t.mute+" · "+tr.name} aria-pressed={tr.mute} onClick={()=>changeTrack(tr.id,{mute:!tr.mute})}>M</button>
@@ -85,7 +84,7 @@ export function timelineTools(React) {
                 onClick={e=>{if(e.detail===0){select(c.id);seek(c.at);}}}
                 style={{left:100*at/span+"%",width:100*c.length/span+"%"}}>
                 <span>{s.name}</span><Wave clip={c} source={s}/></button>;
-            })}<i className="mt-needle" style={lineStyle}/></div></div>)}
+            })}<i className="mt-needle"/></div></div>)}
       </div>
       {!p.tracks.length&&<div className="mt-empty">{t.empty}</div>}
     </div>;

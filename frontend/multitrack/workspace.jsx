@@ -7,6 +7,7 @@ import {libraryMaster,studioRequest} from "./native.js";
 import {openTool} from "../inline-studio.jsx";
 import {controlTools} from "./controls.jsx";
 import {timelineTools} from "./timeline.jsx";
+import {monitorTools} from "./monitor.jsx";
 import {studioLabels,studioName} from "./language.js";
 
 export {studioName};
@@ -15,6 +16,7 @@ const nameOf=s=>(s?.title||s?.caption||s?.file||"Audio").slice(0,160);
 export function musicStudio(React,Dialog,backend){
   const {useEffect,useLayoutEffect,useState,useRef}=React;
   const {Button,Icon,Value,Mixer,Inspector}=controlTools(React),Timeline=timelineTools(React);
+  const MasterMonitor=monitorTools(React);
   function StudioNavIcon(){return <Icon name="studio" size={18}/>;}
   function MusicStudio({locale,seedSong,usePauseLibrary,gate}){
     const pauseLibrary=usePauseLibrary();
@@ -23,6 +25,7 @@ export function musicStudio(React,Dialog,backend){
     const [error,fail]=useState(""),[status,setStatus]=useState(""),[busy,setBusy]=useState("");
     const [dialog,setDialog]=useState(null),[projects,setProjects]=useState([]),[songs,setSongs]=useState([]),[query,setQuery]=useState("");
     const [selected,setSelected]=useState(null),[tab,setTab]=useState("arrange"),[playing,setPlaying]=useState(false);
+    const [view,setView]=useState("waveform"),monitorFrame=useRef(null);
     const [cursor,setCursor]=useState(0),[zoom,setZoom]=useState(1),[grid,setGrid]=useState(true);
     const [loopOn,setLoopOn]=useState(false),[region,setRegion]=useState({start:0,end:0});
     const [stemJobs,setStemJobs]=useState([]),[target,setTarget]=useState("file"),[overdub,setOverdub]=useState(true);
@@ -46,7 +49,7 @@ export function musicStudio(React,Dialog,backend){
       stop(false);pool.current=new AudioPool();
       editor.current=new Editor(next,()=>{if(mounted.current)refresh();},report);
       rememberProject(next.id);clockRef.current=0;setCursor(0);setSelected(next.clips[0]?.id||null);
-      setZoom(1);setRegion({start:0,end:0});setLoopOn(false);setStatus("");fail("");refresh();
+      setView("waveform");setZoom(1);setRegion({start:0,end:0});setLoopOn(false);setStatus("");fail("");refresh();
     }
     function edit(fn,group,files){
       if(!editor.current)return;
@@ -79,6 +82,7 @@ export function musicStudio(React,Dialog,backend){
         const data=tick.samples||(tick.samples=new Float32Array(1024));
         tr.active.g.meters.forEach((node,i)=>{node.getFloatTimeDomainData(data);let v=0;for(const x of data)v=Math.max(v,Math.abs(x));if(meters[i])meters[i].value=clamp((20*Math.log10(Math.max(0.001,v))+60)/60,0,1);});
       }
+      if(tr.active)monitorFrame.current?.(tr.active.g.meters,tr.ctx.sampleRate,tr.position()/RATE);
       frameId.current=requestAnimationFrame(tick);
     }
     async function run(key,task){
@@ -299,16 +303,23 @@ export function musicStudio(React,Dialog,backend){
             <button type="button" className="sek" disabled={cursor<=loopStart} onClick={()=>{stop(true);setRegion({start:loopStart,end:Math.min(clockRef.current,total)});}}>{t.markB}</button></div>}
           {tab==="arrange"&&<fieldset className="mt-content mt-arrange-grid" disabled={locked}>
             <div className="mt-arranger">
-              <div className="mt-edittools"><div className="mt-actions">{btn("split",t.split,()=>actions.split(selected),{disabled:locked||!selectedClip||(!playing&&(cursor<=selectedClip.at||cursor>=selectedClip.at+selectedClip.length))})}
+              <div className="mt-edittools">
+                <label className="mt-view-select">{t.displayView}
+                  <select value={view} onChange={event=>setView(event.target.value)}>
+                    {["waveform","waterfall","spectrum","stereo"].map(mode=><option key={mode} value={mode}>{t[mode]}</option>)}
+                  </select>
+                </label>
+                {view==="waveform"&&<><div className="mt-actions">{btn("split",t.split,()=>actions.split(selected),{disabled:locked||!selectedClip||(!playing&&(cursor<=selectedClip.at||cursor>=selectedClip.at+selectedClip.length))})}
                 {btn("duplicate",t.duplicate,()=>actions.duplicate(selected),{quiet:true,disabled:locked||!selectedClip})}{btn("remove",t.remove,()=>actions.remove(selected),{quiet:true,disabled:locked||!selectedClip})}</div>
                 <div className="mt-actions mt-edit-history">{btn("undo",t.undo,()=>history(true),{quiet:true,disabled:locked||!current.undoStack.length})}{btn("redo",t.redo,()=>history(false),{quiet:true,disabled:locked||!current.redoStack.length})}</div>
                 <div className="mt-actions"><label className="mt-check" title={t.grid}><input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)}/>{t.snap}</label>
-                  {btn("zoomOut",t.zoomOut,()=>setZoom(Math.max(1,zoom/2)),{quiet:true,disabled:zoom<=1})}{btn("zoomIn",t.zoomIn,()=>setZoom(Math.min(16,zoom*2)),{quiet:true,disabled:zoom>=16})}{btn("fit",t.fit,()=>setZoom(1),{quiet:true,disabled:zoom===1})}</div>
+                  {btn("zoomOut",t.zoomOut,()=>setZoom(Math.max(1,zoom/2)),{quiet:true,disabled:zoom<=1})}{btn("zoomIn",t.zoomIn,()=>setZoom(Math.min(16,zoom*2)),{quiet:true,disabled:zoom>=16})}{btn("fit",t.fit,()=>setZoom(1),{quiet:true,disabled:zoom===1})}</div></>}
               </div>
-              <Timeline p={p} t={t} span={wide} cursor={cursor} zoom={zoom} seek={seek} select={setSelected} selection={selected}
+              <Timeline hidden={view!=="waveform"} p={p} t={t} span={wide} cursor={cursor} zoom={zoom} seek={seek} select={setSelected} selection={selected}
                 move={actions.move} grid={grid} changeTrack={actions.track} onFiles={fromFiles} loopOn={loopOn} loop={{start:loopStart,end:loopEnd}}/>
-              {total>0&&<small className="mt-keyhelp">{t.help}</small>}
+              {view!=="waveform"&&<MasterMonitor key={view} mode={view} t={t} frame={monitorFrame} playing={playing}/>}
             </div>
+            {view==="waveform"&&total>0&&<small className="mt-keyhelp">{t.help}</small>}
             <Inspector p={p} t={t} c={selectedClip} actions={actions}/>
           </fieldset>}
         </div>

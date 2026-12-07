@@ -96,7 +96,7 @@ def inspect(pw, folder, source, music, reference=None):
             else:
                 assert iy >= y+h-1 and abs(iw-w) <= 2, (key, parts)
             mixer = parts[".mt-console"]
-            assert bool(mixer and mixer[2]) == (wide and page.evaluate("innerHeight") >= 740), key
+            assert bool(mixer and mixer[2]) == (wide and (page.evaluate("innerHeight") >= 940 or (data["inner"] >= 1220 and page.evaluate("innerHeight") >= 860))), key
             if width >= 1920 and scale == 1:
                 assert parts[".mt-clip canvas"][2] >= old["parts"][".mt-clip canvas"][2]*1.32
                 assert data["ticks"] > old["ticks"], key

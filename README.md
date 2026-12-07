@@ -1,8 +1,16 @@
-# Sioni Song Studio 0.1.31
+# Sioni Song Studio 0.1.32
 
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows-Installer 0.1.31 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.31/Sioni-Song-Studio-0.1.31-Setup-Windows-x64.exe) · [Vollständiges Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.31/Sioni-Song-Studio-0.1.31-Projekt.zip) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+[Windows-Installer 0.1.32 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.32/Sioni-Song-Studio-0.1.32-Setup-Windows-x64.exe) · [Vollständiges Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.32/Sioni-Song-Studio-0.1.32-Projekt.zip) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
+## Studioansichten in 0.1.32
+
+Unter **Musikstudio → Arrangement → Ansicht** kannst du während der Wiedergabe zwischen Wellenform, Wasserfall, Frequenzspektrum und Stereobild wechseln. Die Abspielposition und der ausgewählte Clip bleiben erhalten. Wasserfall und Spektrum zeigen die Frequenzen des Stereo-Masters nach den Effekten. Im Wasserfall siehst du die letzten acht Sekunden. Im Stereobild kannst du ablesen, wie sich die Phasen von linkem und rechtem Kanal zueinander verhalten.
+
+Bei eingepassten Spuren reicht die Wellenform bis zum Songende. Die Tastaturhilfe für **Leertaste**, **S** und **Entf** hat eine eigene, vollständig lesbare Zeile. Wenn du die Zeitachse vergrößerst, kannst du sie horizontal verschieben.
+
+![Wasserfall des Masters während der Wiedergabe, darunter das Mischpult](docs/screenshots/musikstudio-wasserfall.png)
 
 ## Mehrspur-Musikstudio in 0.1.31
 

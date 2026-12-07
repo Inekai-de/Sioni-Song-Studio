@@ -148,7 +148,7 @@ def integrate(root, frontend):
     before="m=e=>t.setQueryData(Z.progress,t=>(t?.[e.job_id]?.sequence??-1)>=e.sequence?t:{...t,[e.job_id]:e})"
     base=once(base,before,"m=e=>{SioniGenreFeature.captureProgress(e,C,t.getQueryData(Z.bootstrap)?.hardware,t.getQueryData(Z.health));return "+before[5:]+"}")
     base=once(base,"n?.running&&(n.progress&&m(n.progress),","n?.running&&(n.progress&&m(n.progress),SioniGenreFeature.captureQueue(n,C),")
-    base=once(base,"\u00600.1.8\u0060","\u00600.1.31\u0060")
+    base=once(base,"\u00600.1.8\u0060","\u00600.1.32\u0060")
     base=base.replace("import("+chr(96)+"./StudioHelp-mIP-TTBF.js"+chr(96)+")","import("+chr(96)+"./StudioHelp-mIP-TTBF.js?v=0131"+chr(96)+")")
     # Both original generator forms use the same duration control and submit the displayed plan.
     base=once(base,"function fullRequest(){let t=m.prompt.trim()", "const lengthPlan=sioniGenres.useLength({...m,instrumental:P},'ace-step',10,600,iLocale);function fullRequest(){let t=m.prompt.trim()")
