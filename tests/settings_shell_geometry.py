@@ -59,7 +59,24 @@ def run(pw, tmp, source, candidate, baseline):
             shell=page.evaluate(metrics,frame)
             page_box=dimensions(page,".sioni-training")
             title=page.locator("#training-title").evaluate("e=>[e.offsetHeight,getComputedStyle(e).fontSize,getComputedStyle(e).lineHeight,e.getBoundingClientRect().x,e.getBoundingClientRect().y]")
-            if not candidate:baseline[key]=(shell,page_box,title)
+            if not candidate:
+                # Place the new label in a copy of a 0.1.29 navigation row to obtain
+                # expected row positions from the accepted application's own stylesheet.
+                # Also compare the original outer layout before that row is inserted.
+                menu=page.locator(".studio-nav-main")
+                if not menu.get_by_role("button",name="Musikstudio",exact=True).count():
+                    menu.evaluate("""root=>{
+                      const item=[...root.querySelectorAll('button')].find(b=>b.textContent.trim()==='Bibliothek');
+                      const sample=item.cloneNode(true);sample.classList.remove('aktiv','active');sample.dataset.qaStudio='1';
+                      const text=document.createTreeWalker(sample,NodeFilter.SHOW_TEXT);
+                      while(text.nextNode())if(text.currentNode.textContent.trim()==='Bibliothek')text.currentNode.textContent='Musikstudio';
+                      item.after(sample);
+                    }""")
+                    rows=page.evaluate(metrics,frame)
+                    menu.locator('[data-qa-studio]').evaluate("e=>e.remove()")
+                    for selector in (".studio-nav-main button",".studio-nav button svg"):
+                        shell[selector]=rows[selector]
+                baseline[key]=(shell,page_box,title)
             else:
                 wanted,box,heading=baseline[key]
                 assert page_box==box and title==heading
@@ -75,7 +92,7 @@ def run(pw, tmp, source, candidate, baseline):
                     assert page.locator(".studio-content").evaluate("""e=>
                       e.scrollWidth<=e.clientWidth+1 && [...e.querySelectorAll('*')].every(c=>
                       !['scroll','auto'].includes(getComputedStyle(c).overflowY)||c.scrollHeight<=c.clientHeight+1)"""),(i,key)
-                for label in ["Musikgenerator","Bibliothek","Modelle & Geräte","Modelltraining"]:
+                for label in ["Musikgenerator","Bibliothek","Musikstudio","Modelle & Geräte","Modelltraining"]:
                     switch(page,label)
                     same(wanted,page.evaluate(metrics,frame),(label,key))
                 page.locator("#btnAbout").click();expect(page.locator("#sw-tab-about")).to_have_attribute("aria-selected","true")

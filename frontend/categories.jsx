@@ -1,3 +1,4 @@
+import {musicStudio} from "./multitrack/workspace.jsx";
 import {audioFinishTools} from "./audio-finish.jsx";
 import {directionFields} from "../studio/frontend/musical-direction.ts";
 import {useDraftStorage} from "./draft-storage.js";
@@ -459,5 +460,5 @@ export function create(React, Dialog, backend, Slider) {
   }
   const prefs=playbackPreferences(React);
   const TimedLyrics=timedLyrics(React,work.useManual,prefs.lyricsFollow);
-  return {SettingsWorkspace:settingsWorkspace(React,backend,prefs,production),CaptionButton:captionButton(React),...trainingTools(React,backend),FinishButton,DirectionFields:directionFields(React),useDraftStorage:(key,draft)=>useDraftStorage(React,key,draft),PlayerArtwork,PlayerGenre,TimedLyrics,StampControl:stampControl(React),...prefs,...modelLibraryTools(React,backend,Dialog),...libraryDisplay(React),...transportButtons(React), ...durationTools(React,Slider), ...stableTools(React,backend,Slider,Dialog), ...analysisTools(React,backend), ...production, ...autoplayTools(React), ...art, ...voiceTools(React,Dialog,backend), useLibrary, Badge, Toolbar, CategoryManage, Search, Manager, Feedback, Bar, Check, More, Panel, words:productionWords, ...generators, ...work };
+  return {...musicStudio(React,Dialog,backend),SettingsWorkspace:settingsWorkspace(React,backend,prefs,production),CaptionButton:captionButton(React),...trainingTools(React,backend),FinishButton,DirectionFields:directionFields(React),useDraftStorage:(key,draft)=>useDraftStorage(React,key,draft),PlayerArtwork,PlayerGenre,TimedLyrics,StampControl:stampControl(React),...prefs,...modelLibraryTools(React,backend,Dialog),...libraryDisplay(React),...transportButtons(React), ...durationTools(React,Slider), ...stableTools(React,backend,Slider,Dialog), ...analysisTools(React,backend), ...production, ...autoplayTools(React), ...art, ...voiceTools(React,Dialog,backend), useLibrary, Badge, Toolbar, CategoryManage, Search, Manager, Feedback, Bar, Check, More, Panel, words:productionWords, ...generators, ...work };
 }

@@ -1,4 +1,5 @@
 const paths = {
+  arrange: "M3 4v16h18M6 7h7v3H6zM10 14h10v3H10z",
   production: 'M4 5h16M4 12h16M4 19h16M8 3v4m9 3v4m-7 3v4',
   create: 'M4 14v-4m4 8V6m4 13V4m4 13V8m4 6v-4',
   remix: 'M3 6h3c4 0 7 12 11 12h4m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3',

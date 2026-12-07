@@ -1,4 +1,4 @@
-# Vorgebaute Module aus der Windows-Version 0.1.29
+# Vorgebaute Module aus der Windows-Version 0.1.31
 
 Die Windows-Installation enthält die vorgebauten Dateien für diesen Stand. Die Pfade in der Tabelle beziehen sich auf den gewählten Programmordner. Kopiere die Dateien bei Bedarf nach `vorgebaut/`. Vergleiche ihre SHA-256-Werte mit [SHA256SUMS](SHA256SUMS).
 

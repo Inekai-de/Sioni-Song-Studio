@@ -296,6 +296,10 @@ fn service(root: &Path, engine: &Path, device: &str, testing: bool) -> R<()> {
     while db.execute_batch(SCHEMA).is_err() {
         thread::sleep(Duration::from_millis(500))
     }
+    db.execute_batch(crate::arranger::SCHEMA)?;
+    db.execute("UPDATE sioni_studio_requests SET state='cleanup' WHERE created<unixepoch()-86400", [])?;
+    db.execute("DELETE FROM sioni_studio_parts WHERE created<unixepoch()-86400 AND ticket NOT IN (SELECT id FROM sioni_studio_requests WHERE state='ready')", [])?;
+    let mut studio_job = None;
     let p: Progress = Arc::new(Mutex::new(initial_progress()));
     let mut job: Option<Job> = None;
     let mut requested = true;
@@ -407,6 +411,7 @@ fn service(root: &Path, engine: &Path, device: &str, testing: bool) -> R<()> {
             }
             if !ui_path.as_os_str().is_empty() {
                 let _ = updater.poll(&mut db, &ui_path);
+                let _ = crate::arranger::poll(&db, root, &ui_path, &mut studio_job);
             }
             last_cfg = Some(cfg);
         }

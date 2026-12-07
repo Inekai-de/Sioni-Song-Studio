@@ -1,4 +1,5 @@
 #![allow(non_snake_case)]
+mod arranger;
 mod history;
 #[cfg(windows)]
 mod process_job;

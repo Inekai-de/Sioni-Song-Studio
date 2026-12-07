@@ -95,7 +95,7 @@ def run(root):
             expect(panel.locator('.sw-update h3')).to_contain_text('neuere lokale Version',timeout=40000)
             report=json.loads(status.read_text());release=report['release']
             assert release['url'].startswith(repo+'/releases/download/') and len(release['sha256'])==64
-            expect(panel.locator('.sw-update')).to_contain_text('0.1.29')
+            expect(panel.locator('.sw-update')).to_contain_text('0.1.31')
             expect(panel.get_by_role('button',name='Update herunterladen',exact=True)).to_have_count(0)
             expect(panel.locator('.sw-notes li').first).to_be_visible()
             automatic.check();expect(automatic).to_be_checked(timeout=14000);expect(automatic).to_be_enabled(timeout=14000)

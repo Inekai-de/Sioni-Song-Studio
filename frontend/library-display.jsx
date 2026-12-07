@@ -1,3 +1,4 @@
+import {studioName} from "./multitrack/language.js";
 import {stableProfiles} from "./model-packages.jsx";
 const labels = {
   de: ['Länge','Modell','Stimme','Instrumental','Gesang','Weitere Aktionen','Vorheriger Song','Nächster Song','Ordner'],
@@ -24,19 +25,20 @@ function voiceInfo(song, t, translate, lyrics) {
   const p = song.params || {};
   if (['choir','humming'].includes(p.instrumental_voice)) return translate('studio_voice_'+p.instrumental_voice);
   if (p.instrumental === true || p.song_engine === 'stable-audio' || p.model_selection?.provider === 'stable-audio-3') return t[3];
+  if(song.result_meta?.sioni_mixdown)return "";
   if (lyrics || p.instrumental === false) return t[4];
   return '';
 }
 export function libraryDisplay(React) {
   function TrackInfo({song,locale,translate,technical,lyrics}) {
     const t=words(locale),model=modelInfo(song);
-    return <div className="m song-ledger-meta" title={technical || undefined}>{[model.name,voiceInfo(song,t,translate,lyrics)].filter(Boolean).join(' · ')}</div>;
+    return <div className="m song-ledger-meta" title={technical || undefined}>{[song.result_meta?.sioni_mixdown?studioName(locale):model.name,voiceInfo(song,t,translate,lyrics)].filter(Boolean).join(' · ')}</div>;
   }
   function TrackDetails({song,locale,translate,duration,lyrics}) {
     const t=words(locale),p=song.params || {},m=song.result_meta || {};
     const voice=voiceInfo(song,t,translate,lyrics);
     const language=voice && voice!==t[3] && p.vocal_language && p.vocal_language!=='unknown' ? translate(p.vocal_language) : '';
-    const rows=[[t[0],duration],[t[1],modelInfo(song).full],[t[2],[voice,language].filter(Boolean).join(' · ')]];
+    const rows=[[t[0],duration],m.sioni_mixdown?[studioName(locale),"Stereo · 48 kHz"]:[t[1],modelInfo(song).full],[t[2],[voice,language].filter(Boolean).join(' · ')]];
     const musical=[m.bpm ? m.bpm+' BPM' : '',m.keyscale,p.style].filter(Boolean).join(' · ');
     return <><dl className="song-facts">{rows.filter(([,v])=>v).map(([k,v])=><React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>{musical && <p className="song-musical-facts">{musical}</p>}</>;
   }

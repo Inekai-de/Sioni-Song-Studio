@@ -1,8 +1,20 @@
-# Sioni Song Studio 0.1.29
+# Sioni Song Studio 0.1.31
 
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows-Installer 0.1.29 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.29/Sioni-Song-Studio-0.1.29-Setup-Windows-x64.exe) · [Vollständiges Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.29/Sioni-Song-Studio-0.1.29-Projekt.zip) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+[Windows-Installer 0.1.31 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.31/Sioni-Song-Studio-0.1.31-Setup-Windows-x64.exe) · [Vollständiges Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.31/Sioni-Song-Studio-0.1.31-Projekt.zip) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
+## Mehrspur-Musikstudio in 0.1.31
+
+Öffne links **Musikstudio** oder wähle bei einem Song **Bibliothek → Produktion → Musikstudio**. Lade einen Song, einzelne Audiodateien oder die Spuren einer fertigen Spurtrennung. Du kannst einen Gesangstake zur laufenden Begleitung aufnehmen, Clips verschieben und teilen sowie Übergänge ein- und ausblenden. Beim Bearbeiten bleiben die Originalaufnahmen erhalten.
+
+Auf großen Bildschirmen liegen die Clip-Einstellungen neben der Zeitleiste und das Mischpult direkt darunter. In schmalen Fenstern wandern die Clip-Einstellungen unter die Wellenformen. Über den Reiter **Mischpult** erreichst du in jeder Fenstergröße Pegel, Panorama, Dreiband-EQ und Kompression. Am Master kannst du die Lautheit des ganzen Songs messen und einen Zielpegel einstellen.
+
+![Arrangement mit der Wellenform eines vollständigen Songs, Clip-Einstellungen und Mischpult](docs/screenshots/musikstudio-arrangement.webp)
+
+Das Studio speichert dein Projekt während der Arbeit. Über **Projekte → Projektdatei sichern** nimmst du das Arrangement und seine verwendeten Audioquellen in einer `.sionistudio`-Datei mit. **Mix exportieren** erstellt eine Stereo-WAV mit 48 kHz und 16 oder 24 Bit oder legt einen neuen Master in der Bibliothek an.
+
+[Mischpult in voller Größe ansehen](docs/screenshots/musikstudio-mischpult.webp)
 
 ## Neu in 0.1.29
 

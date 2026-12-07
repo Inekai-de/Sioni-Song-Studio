@@ -28,7 +28,11 @@ with tempfile.TemporaryDirectory() as temp:
     assert b".sioni-training .training-state" in css and b"progress:indeterminate" in css
     assert all(token in js for token in (b"training-current-line", b"Gesamtfortschritt", b"Modelltraining", b"profile_bound", b"training-location", b"windowMaximize"))
     assert b"Sioni Window Caption" in css and b"--library-control-height" in css
-    assert b"0.1.29" in js and b"settingsWorkspace" in js and b".sw-workspace" in css
+    assert b"0.1.31" in js and b"settingsWorkspace" in js and b".sw-workspace" in css
+    assert all(m in js for m in (b"mt-workspace",b"sioni-production-projects",b"@sioni-studio/",b".sionistudio",b"LUFS-I"))
+    audio=embedded("lyric-align.worker-B36UrGBb.js")
+    assert all(m in audio for m in (b"sioni-studio-capture",b"BS.1770",b"studioMaster"))
+    assert b"mt-timeline" in css and b"sioni_studio_parts" in host
     assert b"@sioni-update/" in js and b"rabbitfiremediacreation/music-generator-desktop" not in js
     assert b"Inekai-de/Sioni-Song-Studio" in js
 

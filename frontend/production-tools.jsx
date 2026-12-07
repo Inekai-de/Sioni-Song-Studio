@@ -1,3 +1,4 @@
+import {studioName} from "./multitrack/language.js";
 import {productionIcon} from "./production-icon.jsx";
 import {inlineStudio,openTool} from "./inline-studio.jsx";
 import { join } from "./native-library.js";
@@ -392,6 +393,7 @@ export function productionTools(React, Dialog, backend, Artwork) {
               </>
             ) : (
               <div className="sioni-production-menu">
+                <button type="button" className="sek" disabled={busy} onClick={()=>{setOpen(false);window.dispatchEvent(new CustomEvent("sioni-arrange",{detail:safeSong}));}}>{productionIcon(React,"arrange")}<span>{studioName(library.locale)}</span>{productionIcon(React,"chevron")}</button>
                 {[["create",4],["remix",1],["stems",2],["mix",3],["queue",5]].map(([action,label]) =>
                   <button type="button" className="sek" key={action} disabled={busy} onClick={() => run(action)}>
                     {productionIcon(React,action)}<span>{t[label]}</span>{productionIcon(React,"chevron")}

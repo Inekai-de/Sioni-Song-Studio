@@ -6,6 +6,16 @@
   ],
   "entries": [
     {
+      "title": [
+        "Musikstudio · vom Song zum Master",
+        "Music Studio · from song to master"
+      ],
+      "body": [
+        "Öffne links Musikstudio oder wähle bei einem Bibliothekstitel Produktion und dann Musikstudio. Importiere Audiodateien oder die Einzelspuren einer fertigen Spurtrennung und nimm bei Bedarf eine weitere Stimme auf. Im Arrangement verschiebst, teilst und blendest du Clips. Im Mischpult kannst du einzelne Spuren abhören, ihre Klangregler einstellen und die Lautheit des gesamten Songs messen. Mix exportieren speichert eine Stereo-WAV oder einen neuen Mastertitel in der Bibliothek. Unter Projekte sicherst du das bearbeitbare Projekt samt Audioquellen.",
+        "Open Music Studio from the sidebar, or pick a library song and choose Production followed by Music Studio. Import audio files or a completed stem separation and record another part if needed. In Arrangement, move or split clips and edit their fades. The Mixer lets you listen to individual tracks, adjust their tone and measure the loudness of your whole song. Export mix saves a stereo WAV or a new master in your library. Use Projects to back up the editable session with its source recordings."
+      ]
+    },
+    {
       "title": ["Gesangsstimme und Harmonie", "Lead voice and harmony"],
       "body": [
         "Wähle für den Leadgesang Automatisch, Mann oder Frau. Eine ausgewählte eigene Aufnahme hat Vorrang. Die Vorgabe steuert die Modellbeschreibung. Ob eine Stimme im fertigen Song genau so klingt, hängt auch vom Modell und vom Seed ab. Unter Harmonie lässt Wie beschrieben die Gestaltung offen. Ruhig und fließend verbindet Akkorde über gemeinsame Töne und ein wiederkehrendes Motiv. Spannung und Auflösung betont den Schluss musikalischer Phrasen. Für einen direkten Vergleich behältst du Prompt, Modell, Länge und Seed bei und änderst nur die Harmonie.",
