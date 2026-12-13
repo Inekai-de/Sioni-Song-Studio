@@ -1,0 +1,3 @@
+* text=auto eol=lf
+native/*.patch -whitespace
+third-party/*.txt -text -whitespace

@@ -1,0 +1,10 @@
+/base/
+/build/
+/dist/
+/target/
+/node_modules/
+/native/*.exe
+/native/*.dll
+__pycache__/
+*.pyc
+*.gguf

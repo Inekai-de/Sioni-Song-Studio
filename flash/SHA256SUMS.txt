@@ -1,0 +1,2 @@
+b59c441debb8c5cb0bca2d378c1f0e93b84df1c9204f57a1013c01317b7cd22c  Sioni-Song-Studio-0.1.40-Setup-Windows-x64.exe
+d767e365a1ff4aafbbc2f145773a123ac9188b7b038a680237312f4b0208569c  Sioni-Song-Studio-0.1.40-Projekt.zip

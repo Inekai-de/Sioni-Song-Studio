@@ -1,0 +1,63 @@
+.flash-creator,.flash-shelf{min-width:0;container:flash / inline-size}
+.flash-creator{align-content:start;grid-template-columns:minmax(0,1fr)}
+.flash-creator :is(.field,.lbl,.flash-extra){min-width:0;margin:0}
+.flash-creator .field{display:grid;flex:1;gap:5px}
+.flash-creator :is(input[type=text],input[type=number],select,textarea,audio,input[type=range]),.flash-progress audio{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.flash-creator textarea{min-height:6em;resize:vertical;line-height:1.45}
+.flash-creator #flash-lyrics{min-height:5.6em}
+.flash-voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px}
+.flash-voices .lbl{white-space:normal;overflow-wrap:anywhere}
+.flash-text-controls{min-height:24px;row-gap:3px}
+.flash-text-controls button.sek,.song .flash-suggest.sek{font-size:12px;padding:3px 7px;line-height:1.35;min-height:24px}
+.song .flash-name{display:flex;align-items:center;gap:6px;min-width:0}
+.song .flash-name .t-edit{min-width:0;flex:1}
+.song .flash-suggest{white-space:nowrap;flex-shrink:0}
+@container flash (max-width:245px){.flash-voices{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:940px){.flash-creator #flash-lyrics{max-height:7em}.flash-creator:has(#flash-lyrics) #flash-caption{max-height:6em}}
+.flash-row,.flash-check,.flash-mode{display:flex;align-items:center;gap:8px;min-width:0}
+.flash-row{justify-content:space-between;flex-wrap:wrap}
+.flash-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:end}
+.flash-check{cursor:pointer;font-size:13px;font-weight:400}
+.flash-check input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--accent)}
+.flash-brand{font-size:14px}
+.flash-link{color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.flash-link:hover{color:var(--accent)}
+.flash-mode{padding:2px;gap:2px;border:1px solid var(--border,#464b53);border-radius:5px}
+.flash-mode button{flex:1 1 auto;padding:5px 6px;font-size:13px;line-height:1.4;border:1px solid transparent;min-height:29px;min-width:0;overflow-wrap:anywhere;border-radius:3px;background:transparent;color:inherit;cursor:pointer}
+.flash-mode button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 23%,transparent);border-color:color-mix(in srgb,var(--accent) 62%,transparent);font-weight:600}
+.flash-mode button:hover{border-color:var(--accent)}
+.flash-extra{border-top:1px solid var(--border,#444b52);padding:8px 0}
+.flash-extra summary{cursor:pointer;font-size:13px}
+.flash-extra>div,.flash-extra>label{margin-top:9px}
+.flash-progress,.flash-result{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;font-size:13px;padding:10px;border:1px solid var(--border,#444b52);border-radius:5px}
+.flash-progress progress{display:block;width:100%;height:8px;margin:9px 0;accent-color:var(--accent)}
+.flash-progress button,.flash-result button{justify-self:end}
+.flash-result{border-color:#388a68}
+.flash-result,.flash-note,.flash-path{overflow-wrap:anywhere}
+.flash-path{display:block;white-space:normal;font-size:12px;opacity:.8;user-select:text}
+.flash-shelf .managed-model p{margin:4px 0}
+.flash-shelf>.flash-row{margin-top:8px}
+.flash-shelf .model-buttons{display:flex;gap:6px;align-items:center}
+.flash-creator .aktion{width:100%;min-height:36px}
+@container flash (max-width:420px){.flash-grid{grid-template-columns:minmax(0,1fr)}.flash-mode button{min-height:26px}}
+
+
+.flash-creator>.flash-progress{position:sticky;top:0;z-index:2;background:var(--panel)}
+.flash-creator>.aktion{position:sticky;bottom:0;z-index:1}
+.flash-creator>.aktion:disabled{opacity:1;color:var(--muted);background:var(--panel);border:1px solid var(--border)}
+.flash-creator>.flash-row:not(.flash-grid)>.field{width:100%}
+.flash-shelf .flash-selection{color:var(--muted);margin-left:10px;font-size:12px}
+@media (max-height:820px){
+ .flash-creator.stable-creator{gap:7px}
+ .flash-creator .flash-brand{gap:3px}
+ .flash-creator textarea#flash-caption{min-height:4.6em;height:4.6em}
+ .flash-creator .flash-extra{padding:5px 0}
+ .flash-creator .flash-row.small{gap:3px}
+}
+
+@media(max-height:950px){
+ .flash-creator.stable-creator:has(#flash-lyrics){gap:7px}
+ .flash-creator:has(#flash-lyrics) .flash-voices select{padding-inline:6px}
+ .flash-text-controls .lbl{font-size:12px}
+ .flash-text-controls button.sek{font-size:11.5px}
+}

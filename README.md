@@ -1,8 +1,22 @@
-# Sioni Song Studio 0.1.32
+# Sioni Song Studio
 
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows-Installer 0.1.32 herunterladen](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.32/Sioni-Song-Studio-0.1.32-Setup-Windows-x64.exe) · [Vollständiges Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.32/Sioni-Song-Studio-0.1.32-Projekt.zip) · [Alle Releases](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+[Windows x64 · Aktuelles Release mit Setup und Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/latest) · [Alle Versionen](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
+## Sioni Song Studio 0.1.40
+
+**[ACE Music](https://acemusic.ai) V1 Flash.** Unter **Modelle & Geräte** kannst du Q8 (6,77 GB) oder F16 (10,3 GB) herunterladen. Wähle anschließend im Musikgenerator **ACE Music V1 Flash**. Die Musik entsteht lokal über Vulkan. Die App speichert fertige Songs als Stereo-WAV mit 48 kHz und 24 Bit in der Bibliothek. Angefangene Downloads lassen sich fortsetzen und vollständig geladene Teildateien lokal prüfen.
+
+**Titel und Gesang.** Bei leerem Titel schlägt das Studio einen Namen vor. Eigene Titel bleiben erhalten. Unter **Mit Gesang** kannst du einen Text eingeben, ihn vorab entwerfen lassen oder das Feld für die automatische Erstellung leer lassen. Dafür braucht das Studio ein installiertes ACE-Step-Sprachmodell. **Automatisch**, **Mann** und **Frau** geben Flash eine Stimmpräferenz. Das hörbare Ergebnis kann abweichen. Eigene Stimmaufnahmen unterstützt Flash nicht.
+
+**Produktion.** Wähle einen Song in der Bibliothek und öffne **Produktion**. Die Aufnahme bleibt beim Wechsel zwischen Arrangement, Remix und Spurtrennung ausgewählt. Über **Eigene Audiodatei** kannst du auch eine lokale Aufnahme laden. Fortschritt und Ergebnisse findest du beim jeweiligen Auftrag. Bereits gespeicherte Musikbeschreibungen kann das Studio direkt übernehmen.
+
+### Quellstand 0.1.40
+
+Im Ordner [flash](flash) liegen die Rust- und Oberflächenquellen der Erweiterung, die Anpassungen für die Audio-Engine, Tests und die Bauanleitung für 0.1.40. Der Paketbau setzt auf dem binär vorliegenden Kern 0.1.37 auf. Das separate Projektarchiv enthält diese Basis und die vorgebauten Module. Die älteren Quellverzeichnisse und Anleitungen bleiben für 0.1.32 erhalten.
+
+[Prüfergebnisse](flash/Pruefbericht.md) · [SHA-256 für Setup und Projektarchiv](flash/SHA256SUMS.txt) · [Modellbedingungen](flash/third-party/LICENSE.txt)
 
 ## Studioansichten in 0.1.32
 
@@ -88,7 +102,7 @@ Die Aufnahmen von Musikgenerator, Mixer und Handbuch zeigen Version 0.1.20 mit D
 
 Das Setup für Windows x64 findest du unter **Releases**. Sioni Song Studio baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Der Ordner `studio/` enthält den bearbeiteten Stand des Originalprojekts vom Tag `daily-404` (Commit `7a093148bad2d1bec066b408057120c2a25813df`). In `frontend/`, `native/` und `tools/` liegen die zusätzlichen Sioni-Komponenten. Die Lizenz des Ausgangsprojekts liegt in `LICENSE`, seine Drittanbieterhinweise in `studio/THIRD_PARTY_NOTICES.md`.
 
-Für einen Nachbau wird das Sioni-Basissetup 0.1.8 benötigt. Die sieben vorgebauten Module findest du in der Windows-Installation. Das vollständige Projektpaket enthält sie zusammen mit den Engine-Ressourcen. [Dateipfade und Prüfsummen](vorgebaut/README.md).
+Für den älteren Stand 0.1.32 wird das Sioni-Basissetup 0.1.8 benötigt. Die sieben vorgebauten Module findest du in der Windows-Installation. Das vollständige Projektpaket enthält sie zusammen mit den Engine-Ressourcen. [Dateipfade und Prüfsummen](vorgebaut/README.md).
 
 ## Neu in 0.1.21
 
@@ -169,7 +183,7 @@ Unter **Länge** wählst du **Automatisch** oder **Feste Länge**. Automatisch b
 
 **Vorlagen** speichern Modell, Stil, Sprache, Stimme und Reglereinstellungen unter einem eigenen Namen. Beim Anwenden bleibt der aktuelle Songentwurf erhalten. Vorlagen wechseln bei Bedarf die Musik-Engine. Eine auf diesem Gerät fehlende Stimme lässt sich neu zuweisen. Vorlagen, manuelle Zeitmarken, Kurztest-Einstellungen und Phasendaten sind Bestandteil der Bibliothekssicherung. Das Studio kann auch Sicherungen aus Version 0.1.8 öffnen. Aufnahmen eigener Stimmprofile sind gerätegebunden.
 
-## Quellstand und Build
+## Build des bisherigen Stands 0.1.32
 
 Der archivierte Stand 0.1.11 liefert die Sioni-Oberfläche und die lokalen Erweiterungen. Der Basishost stammt aus dem originalen Setup 0.1.8 mit SHA-256 **993fb02d6eb461e0d6f497c2a5de82d666301cdfe4e92795e8e1042e01b800ce**. Der Produktionshost in **studio** enthält die bearbeitbaren Rust-, TypeScript- und C++-Quellen auf Basis von Music Generator Desktop daily-404. Dieser Quellstand enthält beide Frontend-Bundles und alle Sioni-Integrationswerkzeuge. Der ältere kompilierte Sioni-Basishost wird beim Build aus dem Originalinstaller übernommen. Für den älteren Host liegt kein vollständiges Rust-Quellarchiv vor. Für die Längenanpassung `vorgebaut/SioniSongFit.dll` zusammen mit den Lizenztexten nach `studio/src-tauri/resources/engine/duration` kopieren. Der CMake-Build in `studio/scripts/desktop/duration-runtime` enthält die dafür benötigten Quellen und Header.
 
@@ -183,7 +197,7 @@ Der archivierte Stand 0.1.11 liefert die Sioni-Oberfläche und die lokalen Erwei
 SIONI_BUILD_ROOT="$PWD/build" python3 tools/build.py /pfad/Sioni-Song-Studio-0.1.8-Setup-Windows-x64.exe --studio-module /pfad/SioniStudioCore.dll
 ~~~
 
-## Prüfungen
+## Prüfungen für 0.1.32
 
 Die Oberflächentests laden den tatsächlichen Release-Bundle in Chromium. Die Musikgenerierung wird an der nativen IPC-Schnittstelle simuliert. Die Wiedergabetests verwenden WAV-Audiodaten und den regulären Studioplayer. Der Sicherungsrundlauf verwendet echte SQLite-Datenbanken, das native Rust-Importmodul und voneinander getrennte Profile.
 

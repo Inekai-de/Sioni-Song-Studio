@@ -1,0 +1,171 @@
+diff --git a/src/framework/io/cache_key.cpp b/src/framework/io/cache_key.cpp
+index 08b34c5..0159b47 100644
+--- a/src/framework/io/cache_key.cpp
++++ b/src/framework/io/cache_key.cpp
+@@ -13,7 +13,10 @@
+ 
+ #ifdef _WIN32
+ #define WIN32_LEAN_AND_MEAN
++// Sioni 0.1.38: MinGW may already supply this macro.
++#ifndef NOMINMAX
+ #define NOMINMAX
++#endif
+ #include <windows.h>
+ #else
+ #include <dlfcn.h>
+diff --git a/src/models/ace_music/session.cpp b/src/models/ace_music/session.cpp
+index 19211b4..1f0630a 100644
+--- a/src/models/ace_music/session.cpp
++++ b/src/models/ace_music/session.cpp
+@@ -1,3 +1,7 @@
++// Modified by Sioni for 0.1.38. Local text input, real progress and audio preview.
++#include <fstream>
++#include <cstdio>
++#include <cstdlib>
+ #include "engine/models/ace_music/loader.h"
+ #include "engine/models/ace_music/decoder.h"
+ #include "engine/models/ace_music/language_model.h"
+@@ -92,6 +96,11 @@ class Session final : public runtime::RuntimeSessionBase, public runtime::IOffli
+             const auto selected = sampling::HfSampler().sample(scores, {}, options, scratch_, random,
+                 sampling_policy_.cuda_fast_path ? &state : nullptr, "ACE Music " + stage) + offset;
+             generated.push_back(selected);
++            if (stage != "music" && (i + 1) % 8 == 0 && std::getenv("SIONI_FLASH_HOST")) {
++                std::fprintf(stderr, "\nSIONI %s %lld\n", stage == "abc" ? "score" : "plan",
++                             static_cast<long long>(i + 1));
++                std::fflush(stderr);
++            }
+             const bool finished = selected == eos_ || selected == im_end_ ||
+                                   (stage == "plan" && selected == think_end_) || i + 1 == maximum;
+             if (consume)
+@@ -122,6 +131,10 @@ public:
+     void prepare(const runtime::SessionPreparationRequest &) override {
+         if (!lm_) {
+             auto & execution = execution_context();
++#ifdef _WIN32
++            if (execution.backend_type() != core::BackendType::Vulkan)
++                throw std::runtime_error("Sioni Flash requires a Vulkan GPU.");
++#endif
+             const auto llm_storage = assets::parse_tensor_storage_type(
+                 runtime::find_option(options().options, {"llm_weight_type"}).value_or("native"));
+             const auto dit_storage = assets::parse_tensor_storage_type(
+@@ -202,6 +215,21 @@ private:
+         runtime::validate_spec_backed_request_options(request.options, request.option_arrays, *contract_, "ACE Music");
+         if (!request.text_input || request.text_input->text.empty() || request.audio_input)
+             throw runtime::InvalidRequestError("ACE Music requires a caption as text and does not accept audio input");
++        const bool studio = std::getenv("SIONI_FLASH_HOST") != nullptr;
++        const auto progress = [studio](const char * name, int64_t value = 0) {
++            if (studio) {
++                std::fprintf(stderr, "\nSIONI %s %lld\n", name, static_cast<long long>(value));
++                std::fflush(stderr);
++            }
++        };
++        const auto read_prompt = [](const char * name) {
++            std::ifstream file(name, std::ios::binary);
++            if (!file) throw std::runtime_error("Sioni: missing prompt");
++            return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
++        };
++        const auto original = studio ? read_prompt("caption.txt") : request.text_input->text;
++        if (original.empty()) throw std::runtime_error("Sioni: empty caption");
++        progress("plan");
+         const auto started = std::chrono::steady_clock::now();
+         const auto seed = runtime::parse_u32_option(request.options, {"seed"}).value_or(42);
+         const auto duration = runtime::parse_positive_finite_float_option(request.options, {"duration_sec"}).value_or(30);
+@@ -212,10 +240,10 @@ private:
+             runtime::find_option(request.options, {"generate_score"}).value_or("false"), "generate_score");
+         if (duration > 600 || duration < .08 || steps < 1)
+             throw runtime::InvalidRequestError("ACE Music duration_sec must be 0.08–600 and num_inference_steps must be positive");
+-        auto lyrics = runtime::find_option(request.options, {"lyrics"}).value_or("");
++        auto lyrics = studio ? read_prompt("lyrics.txt") : runtime::find_option(request.options, {"lyrics"}).value_or("");
+         if (lyrics.empty())
+             lyrics = "[Instrumental]";
+-        const std::string user = "# Caption\n" + request.text_input->text + "\n\n# Lyric\n" + lyrics + "\n";
++        const std::string user = "# Caption\n" + original + "\n\n# Lyric\n" + lyrics + "\n";
+         if (text::utf8_codepoint_count(user, "ACE Music prompt") > 4096)
+             throw runtime::InvalidRequestError("ACE Music caption and lyrics must fit a 4096-character prompt");
+         const auto chat = "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n"
+@@ -253,7 +281,7 @@ private:
+             const auto found = metadata.find(key);
+             return found == metadata.end() || found->second.empty() || found->second == "unknown" ? "N/A" : found->second;
+         };
+-        const auto caption = field("caption") == "N/A" ? request.text_input->text : field("caption");
++        const auto caption = field("caption") == "N/A" ? original : field("caption");
+         auto language = runtime::find_option(request.options, {"language"}).value_or("auto");
+         if (language == "auto")
+             language = field("language");
+@@ -265,22 +293,28 @@ private:
+         const auto lyric = "# Languages\n" + language + "\n\n# Lyric\n" + lyrics + "<|endoftext|>\n";
+         auto prefix = chat + plan;
+         if (score) {
++            progress("score");
+             const auto tokens = sample_stage(prefix + "\n<abc>\n", "abc", seed, depth, 8192);
+             auto abc = assets_->lm_tokenizer->decode(tokens);
+             const auto end = abc.find("</abc>");
+             if (end == std::string::npos)
+                 throw std::runtime_error("ACE Music language model did not close its ABC score");
++            if (studio) {
++                std::ofstream out("score.abc", std::ios::binary);
++                out.write(abc.data(), static_cast<std::streamsize>(end));
++            }
+             prefix += "\n<abc>\n" + abc.substr(0, end + 6);
+         }
+         prefix += "\n\n";
+         const auto maximum = static_cast<int64_t>(std::floor(duration * 25));
+         std::vector<int32_t> codes;
++        progress("encode");
+         const auto text = encoders_->encode(prompt, lyric);
+         runtime::TaskResult result;
+         result.audio_output = runtime::AudioBuffer{48000, 2, {}};
+         std::vector<float> retained, pending;
+         int64_t committed = 0;
+-        bool first_audio = true;
++        bool first_audio = true, preview_ready = false;
+         const auto publish = [&](std::vector<float> samples, bool final) {
+             if (samples.empty())
+                 return;
+@@ -290,6 +324,15 @@ private:
+             }
+             runtime::AudioBuffer packet{48000, 2, std::move(samples)};
+             runtime::append_audio_buffer(*result.audio_output, packet);
++            if (studio && !preview_ready && !final && result.audio_output->samples.size() >= 48000*2*7) {
++                const auto & audio = result.audio_output->samples;
++                std::ofstream out("preview.raw", std::ios::binary);
++                out.write(reinterpret_cast<const char *>(audio.data()),
++                          static_cast<std::streamsize>(std::min<size_t>(audio.size(),48000*2*15)*sizeof(float)));
++                out.close();
++                preview_ready = true;
++                if (out) progress("preview");
++            }
+             if (streaming && stream_event_sink()) {
+                 runtime::StreamEvent event;
+                 event.audio_output = std::move(packet);
+@@ -300,6 +343,7 @@ private:
+         sample_stage(prefix, "music", uint64_t(seed) + 1, depth, maximum, [&](int32_t id, bool final) {
+             if (id >= music_first_ && id <= music_last_)
+                 codes.push_back(id - music_first_);
++            if (final || codes.size() % 25 == 0) progress("compose", codes.size());
+             if (final && codes.size() < 2)
+                 throw std::runtime_error("ACE Music language model generated fewer than two music frames");
+             const auto previous = static_cast<int64_t>(retained.size() / 128);
+@@ -322,12 +366,14 @@ private:
+             window.seed = seed;
+             window.steps = steps;
+             window.solver = solver;
++            progress("render", end);
+             const auto latent = render_latents(*dit_, text, silence_, window);
+             const auto stable_end = final ? end : end - 256;
+             const auto stable_samples = static_cast<size_t>((stable_end * 1920 - committed) * 2);
+             const auto fade = pending.size() / 2;
+             size_t offset = 0;
+             std::vector<float> next_pending;
++            progress("decode", end);
+             decoder_->decode(latent, committed - start * 1920, [&](const std::vector<float> & piece) {
+                 auto pcm = piece;
+                 for (size_t i = 0; i < pcm.size() / 2 && offset / 2 + i < fade; ++i) {
+@@ -348,6 +394,7 @@ private:
+         });
+         debug::timing_log_scalar("session.wall_ms", debug::elapsed_ms(started));
+         debug::trace_log_scalar("ace_music.audio.frames", codes.size());
++        progress("save", codes.size());
+         return result;
+     }
+ };
