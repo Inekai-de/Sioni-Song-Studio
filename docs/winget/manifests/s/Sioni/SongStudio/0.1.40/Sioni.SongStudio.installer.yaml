@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: Sioni.SongStudio
+PackageVersion: 0.1.40
+InstallerType: inno
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.40/Sioni-Song-Studio-0.1.40-Setup-Windows-x64.exe
+  InstallerSha256: B59C441DEBB8C5CB0BCA2D378C1F0E93B84DF1C9204F57A1013C01317B7CD22C
+ManifestType: installer
+ManifestVersion: 1.12.0

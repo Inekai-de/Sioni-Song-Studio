@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.12.0.schema.json
+
+PackageIdentifier: Sioni.SongStudio
+PackageVersion: 0.1.40
+PackageLocale: de-DE
+Publisher: Sioni
+PublisherUrl: https://sioni.de/
+PackageName: Sioni Song Studio
+PackageUrl: https://github.com/Inekai-de/Sioni-Song-Studio
+License: MIT
+LicenseUrl: https://github.com/Inekai-de/Sioni-Song-Studio/blob/sioni/LICENSE
+ShortDescription: Musik lokal erzeugen, Spuren arrangieren und Gesang von Instrumenten trennen.
+ReleaseNotesUrl: https://github.com/Inekai-de/Sioni-Song-Studio/releases/tag/sioni-v0.1.40
+ManifestType: locale
+ManifestVersion: 1.12.0

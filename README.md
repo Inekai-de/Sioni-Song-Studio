@@ -1,10 +1,21 @@
 # Sioni Song Studio
 
+**Deutsch** · [English](README.en.md)
+
+**[Installer herunterladen (EXE)](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.40/Sioni-Song-Studio-0.1.40-Setup-Windows-x64.exe)** · [Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/download/sioni-v0.1.40/Sioni-Song-Studio-0.1.40-Projekt.zip) · [SHA-256](flash/SHA256SUMS.txt)
+
+[![Version 0.1.40](https://img.shields.io/badge/Version-0.1.40-1469b8)](https://github.com/Inekai-de/Sioni-Song-Studio/releases/tag/sioni-v0.1.40) ![Windows x64](https://img.shields.io/badge/Windows-x64-155399) ![Sprachen](https://img.shields.io/badge/Sprachen-12-087966) [![MIT](https://img.shields.io/badge/License-MIT-6450ad)](LICENSE) [![Downloads](https://img.shields.io/github/downloads/Inekai-de/Sioni-Song-Studio/total?color=1469b8)](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
 Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbeschreibung entsteht ein Instrumental, aus eigenen Lyrics ein Song mit Gesang. Generator, Bibliothek und Mixer teilen sich ein Fenster. Jede fertige Aufnahme landet direkt in deiner Bibliothek.
 
-[Windows x64 · Aktuelles Release mit Setup und Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/latest) · [Alle Versionen](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+**12 Oberflächensprachen**  
+Deutsch · English · Español · Français · Italiano · Português · Polski · Türkçe · Русский · Українська · 日本語 · 中文
 
-## Sioni Song Studio 0.1.40
+Das Flash-Modul ist auf Deutsch, Englisch, Spanisch, Französisch, Italienisch und Portugiesisch verfügbar. Bei den übrigen sechs Sprachoptionen zeigt es englische Texte.
+
+![Mehrspur-Mixer mit Wasserfallansicht](docs/screenshots/musikstudio-wasserfall.png)
+
+## Dein erster Song mit 0.1.40
 
 **[ACE Music](https://acemusic.ai) V1 Flash.** Unter **Modelle & Geräte** kannst du Q8 (6,77 GB) oder F16 (10,3 GB) herunterladen. Wähle anschließend im Musikgenerator **ACE Music V1 Flash**. Die Musik entsteht lokal über Vulkan. Die App speichert fertige Songs als Stereo-WAV mit 48 kHz und 24 Bit in der Bibliothek. Angefangene Downloads lassen sich fortsetzen und vollständig geladene Teildateien lokal prüfen.
 
@@ -17,6 +28,9 @@ Sioni Song Studio ist ein lokales Musikstudio für Windows. Aus einer Musikbesch
 Im Ordner [flash](flash) liegen die Rust- und Oberflächenquellen der Erweiterung, die Anpassungen für die Audio-Engine, Tests und die Bauanleitung für 0.1.40. Der Paketbau setzt auf dem binär vorliegenden Kern 0.1.37 auf. Das separate Projektarchiv enthält diese Basis und die vorgebauten Module. Die älteren Quellverzeichnisse und Anleitungen bleiben für 0.1.32 erhalten.
 
 [Prüfergebnisse](flash/Pruefbericht.md) · [SHA-256 für Setup und Projektarchiv](flash/SHA256SUMS.txt) · [Modellbedingungen](flash/third-party/LICENSE.txt)
+
+<details>
+<summary>Frühere Versionen, Studioansichten, Bedienung und Build-Hinweise</summary>
 
 ## Studioansichten in 0.1.32
 
@@ -220,3 +234,13 @@ Die Bibliotheksprüfung umfasste 1.005 Aufnahmen, den Autoplay-Wechsel von Numme
 Das Trainingsmodul baust du auf Windows mit `cargo build --release --locked --lib --manifest-path studio/scripts/desktop/music-learning/Cargo.toml`. Kopiere die erzeugte `SioniMusicLearning.dll` nach `vorgebaut/`. Die Trainingsengine, die Musikcode-Ausgabe und der GPU-Analysator werden mit dem folgenden ACE-Build erstellt. Der lokale Audiodecoder lässt sich mit `tools/learning_codec.sh` nachbauen. Die geprüfte FFmpeg-Quellversion steht bei der Engine unter `learning/FFmpeg-source.txt`.
 
 Die Windows-ACE-Engine lässt sich mit `tools/ace_windows.py` und den beiden dort geprüften Quellarchiven für ACE 6013134 und GGML 2eddaf9 reproduzieren. Alle Quellen der Modellerweiterung liegen unter `studio/scripts/desktop` und `studio/src-tauri/src`.
+
+</details>
+
+Sioni Song Studio baut auf [Music Generator Desktop](https://github.com/rabbitfiremediacreation/music-generator-desktop) auf. Beachte die [Lizenz des Ausgangsprojekts](LICENSE), die [Hinweise zu Drittanbietern](studio/THIRD_PARTY_NOTICES.md) und die jeweiligen Modellbedingungen.
+
+[Windows x64 · Aktuelles Release mit Setup und Projektarchiv](https://github.com/Inekai-de/Sioni-Song-Studio/releases/latest) · [Alle Versionen](https://github.com/Inekai-de/Sioni-Song-Studio/releases)
+
+## Mehr von Sioni
+
+[Sioni](https://sioni.de/) · [Forum](https://forum.sioni.de/) · [Sioni Mail Studio](https://github.com/Inekai-de/Sioni-Mail-Studio) · [Sioni Windows Toolkit Pro](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro)
